@@ -2,7 +2,7 @@
 
 ## Nasazení z 12. listopadu 2026
 
-- Backend z revize `0cfde95` běží na `https://vouchery.mimiapes.cz`. Compose, JAR a konfigurace jsou na dropletu v `/opt/s74-vouchers`. Používá se Compose v2 z balíčku Ubuntu `docker-compose-v2`.
+- Backend běží na `https://vouchery.mimiapes.cz`, od 22. listopadu 2026 z revize `7ae783f` (nasazeno postupem „Nasazení nové verze přes webovou konzoli“ níže; předtím `0cfde95`). Compose, JAR a konfigurace jsou na dropletu v `/opt/s74-vouchers`. Používá se Compose v2 z balíčku Ubuntu `docker-compose-v2`.
 - [Testovací vouchery](https://s74.cz/vouchery.html) jsou dostupné z menu hlavní stránky. Frontend se publikuje z větve `main` přes GitHub Pages. `S74_FRONTEND_BASE_URL=https://s74.cz` určuje návrat ze Stripe a `S74_CORS_ALLOWED_ORIGINS=https://s74.cz` povoluje veřejné API pro web.
 - V DNS už existuje CNAME `vouchery.mimiapes.cz` na `mimiapes.cz`. OpenLiteSpeed směruje subdoménu na `127.0.0.1:8080` a používá vlastní certifikát Let’s Encrypt. Simulace obnovy přes Certbot prošla. Veřejné požadavky na `/actuator` a požadavky s podvrženými proxy hlavičkami vhost odmítá.
 - Stripe sandbox „TEST - David S74“ má webhook na `/api/stripe/webhook`. Testovací checkout vystavil voucher a Mailpit zachytil potvrzení. PostgreSQL a Mailpit mají vlastní Docker volumes. Databáze je dostupná uvnitř Compose sítě a Mailpit na `127.0.0.1:8025`.
@@ -17,6 +17,56 @@ curl -fsS http://127.0.0.1:8080/actuator/health
 ```
 
 Po změně nastavení aplikace v `.env` použijte `docker compose up -d --wait app`. Pro úplně nové nasazení slouží postup níže jako podklad. Adresy v něm odpovídají původnímu plánu, pro běžící test použijte hodnoty výše.
+
+`S74_BOOTSTRAP_ADMIN_*` v `.env` se použijí jen při prvním startu, kdy ještě žádný aktivní vedoucí neexistuje. Pozdější změna hesla v `.env` se ignoruje. Heslo se mění v administraci (Zaměstnanci → reset hesla). Pokud se k účtu vedoucího nikdo nedostane, přejmenujte a vypněte starý účet a restartujte aplikaci. Při startu pak vznikne nový vedoucí s heslem z `.env`:
+
+```bash
+cd /opt/s74-vouchers && docker compose exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "update staff_user set username='"'"'vedouci-old'"'"', enabled=false where username='"'"'vedouci'"'"';"' && docker compose restart app && sleep 40 && docker compose logs --tail 200 app | grep -i bootstrap
+```
+
+## Nasazení nové verze přes webovou konzoli (bez SSH)
+
+SSH klíč k serveru není potřeba. Repozitář je veřejný, takže si server stáhne zdrojáky zvolené revize z GitHubu a JAR sestaví v dočasném Maven kontejneru. Závislosti se ukládají do volume `s74-m2`, takže další sestavení jsou rychlejší. Testy se na serveru přeskakují. Musí projít lokálně (`mvn test` v `backend/`) ještě před pushem.
+
+V DigitalOcean Web Console jako `root`. Do `REV` dejte plný hash commitu, který je na GitHubu (`git rev-parse HEAD` po pushi):
+
+```bash
+REV=<plný hash commitu>; SHORT=${REV:0:7}; cd /opt/s74-vouchers
+```
+
+1. Stažení zdrojáků:
+
+   ```bash
+   rm -rf src-$SHORT && mkdir src-$SHORT && curl -fsSL https://github.com/smaragda/David-S74/archive/$REV.tar.gz | tar -xz --strip-components=1 -C src-$SHORT
+   ```
+
+2. Sestavení JAR (poprvé několik minut):
+
+   ```bash
+   docker run --rm -e MAVEN_OPTS=-Xmx512m -v /opt/s74-vouchers/src-$SHORT/backend:/src -v s74-m2:/root/.m2 -w /src maven:3.9-eclipse-temurin-21 mvn -B -q -DskipTests package && ls -lh src-$SHORT/backend/target/s74-vouchers.jar
+   ```
+
+3. Záloha běžícího image a sestavení nového:
+
+   ```bash
+   docker tag s74-vouchers:current s74-vouchers:pred-$SHORT && cp src-$SHORT/backend/target/s74-vouchers.jar build/target/s74-vouchers.jar && (cd build && docker build -t s74-vouchers:current .)
+   ```
+
+4. Restart a kontrola:
+
+   ```bash
+   docker compose up -d --wait app && docker compose ps && curl -fsS http://127.0.0.1:8080/actuator/health
+   ```
+
+   Očekávaný výstup je `{"status":"UP",…}`. Pak se přihlaste na `https://vouchery.mimiapes.cz/login`.
+
+Návrat k předchozí verzi:
+
+```bash
+cd /opt/s74-vouchers && docker tag s74-vouchers:pred-$SHORT s74-vouchers:current && docker compose up -d --wait app
+```
+
+Úklid starších zdrojáků a záloh (ponechte poslední funkční): `rm -rf /opt/s74-vouchers/src-<short>` a `docker image rm s74-vouchers:pred-<short>`.
 
 ## Původní postup pro nasazení od začátku
 
