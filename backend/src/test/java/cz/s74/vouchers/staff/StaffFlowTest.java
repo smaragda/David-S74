@@ -81,6 +81,28 @@ class StaffFlowTest extends AbstractIT {
     }
 
     @Test
+    void browserProbesForUnknownFilesDoNotBecomeTheSavedLoginTarget() throws Exception {
+        String[] probes = {"/apple-touch-icon.png", "/apple-touch-icon-precomposed.png", "/robots.txt"};
+
+        MockHttpSession fresh = new MockHttpSession();
+        mvc.perform(get("/login").session(fresh));
+        for (String probe : probes) {
+            mvc.perform(get(probe).session(fresh));
+        }
+        assertThat(loginResult(fresh, "barista", "correct-horse-battery").getResponse().getRedirectedUrl())
+                .isEqualTo("/staff");
+
+        MockHttpSession qr = new MockHttpSession();
+        String path = "/staff/v/" + voucher.getCode();
+        mvc.perform(get(path).session(qr)).andExpect(status().isFound());
+        for (String probe : probes) {
+            mvc.perform(get(probe).session(qr));
+        }
+        assertThat(loginResult(qr, "barista", "correct-horse-battery").getResponse().getRedirectedUrl())
+                .isEqualTo("http://localhost" + path);
+    }
+
+    @Test
     void loginWithBadPasswordIsGenericError() throws Exception {
         MockHttpSession session = new MockHttpSession();
         MvcResult bad = loginResult(session, "barista", "wrong");

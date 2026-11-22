@@ -75,7 +75,9 @@ public class SecurityConfig {
         HttpSessionRequestCache requestCache = new HttpSessionRequestCache();
         // Po přihlášení zpět na původní adresu (QR → /staff/v/{kód}); bez parametru "continue".
         requestCache.setMatchingRequestParameterName(null);
-        requestCache.setRequestMatcher(request -> HttpMethod.GET.matches(request.getMethod()));
+        // Ukládat jen stránky aplikace. Automatické požadavky prohlížeče (apple-touch-icon, robots.txt, …)
+        // by jinak přepsaly cíl a po úspěšném přihlášení skončily na 403 „Přístup odepřen“.
+        requestCache.setRequestMatcher(request -> HttpMethod.GET.matches(request.getMethod()) && isAppPage(request));
 
         http.cors(c -> c.configurationSource(cors))
                 .csrf(c -> c.ignoringRequestMatchers("/api/public/**", "/api/stripe/webhook"))
@@ -104,6 +106,11 @@ public class SecurityConfig {
                         .frameOptions(HeadersConfigurer.FrameOptionsConfig::deny))
                 .addFilterBefore(new LoginProtectionFilter(limits, audit), UsernamePasswordAuthenticationFilter.class);
         return http.build();
+    }
+
+    static boolean isAppPage(HttpServletRequest request) {
+        String path = request.getRequestURI().substring(request.getContextPath().length());
+        return path.equals("/staff") || path.startsWith("/staff/") || path.equals("/admin") || path.startsWith("/admin/");
     }
 
     private AuthenticationSuccessHandler successHandler(
