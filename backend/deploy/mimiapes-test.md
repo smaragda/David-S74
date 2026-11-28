@@ -401,7 +401,7 @@ curl -s https://vouchery.mimiapes.cz/api/public/offers | head -c 200
 
 ## 10. Co musí před ostrým provozem (mimo tento test)
 
-Skutečný SMTP (SPF/DKIM/DMARC), live Stripe účet firmy a nový webhook, zálohy databáze mimo server, právní kontrola podmínek, rozhodnutí o finální doméně backendu, aktualizace WordPressu a serveru (viz `docs/vouchery-admin-navod.md`).
+Skutečný SMTP přes Resend (ověřená doména s74.cz: SPF/DKIM/DMARC, postup v `deploy/README.md` → „E-maily přes Resend“), live Stripe účet firmy a nový webhook, zálohy databáze mimo server, právní kontrola podmínek, rozhodnutí o finální doméně backendu, aktualizace WordPressu a serveru (viz `docs/vouchery-admin-navod.md`).
 
 ## Údržba testovacího běhu
 

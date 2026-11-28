@@ -18,6 +18,20 @@ Architektura: **nginx + certbot na hostu**, v Dockeru **PostgreSQL 16** a **apli
 | `nginx-s74-vouchers.conf`, `nginx-s74-vouchers-proxy.snippet.conf` | reverzní proxy: TLS, HSTS, `limit_req`, bez `access_log` pro `/staff/v/`, zákaz `/actuator` |
 | `native/` | původní varianta bez Dockeru (systemd + nativní Java + Postgres z apt), nepoužívá se |
 
+## E-maily přes Resend
+
+Aplikace posílá e-maily přes SMTP (`JavaMailSender` + outbox s opakováním), takže Resend se připojuje jen konfigurací, bez změny kódu.
+
+1. V Resendu přidejte doménu `s74.cz` a v DNS (Forpsi) nastavte záznamy, které Resend zobrazí (SPF, DKIM; doporučeně i DMARC). Počkejte na stav *Verified*.
+2. V Resendu vytvořte API klíč (oprávnění *Sending access*, doména `s74.cz`).
+3. V `/opt/s74-vouchers/.env` na serveru nastavte (vzor v `env.prod.example`) `SMTP_HOST=smtp.resend.com`, `SMTP_PORT=587`, `SMTP_USERNAME=resend`,
+   `SMTP_PASSWORD=<API klíč>`, `S74_MAIL_FROM=S74 wine&café <vouchery@s74.cz>` a odeberte `COMPOSE_FILE=…mailpit…` (jinak by e-maily dál končily v Mailpitu).
+4. `cd /opt/s74-vouchers && docker compose up -d` a zkušební nákup v testovacím režimu Stripe na vlastní e-mail. Stav odeslání je vidět v logu (`Voucher e-mail sent`),
+   v Resend Dashboardu (*Emails*) a v `/admin/attention` při selhání.
+
+Resend omezuje počet požadavků za sekundu; outbox posílá po jednom e-mailu s dávkou max. 10 za 30 s, takže limit nehrozí. Odmítnutý e-mail (neověřená doména, špatný klíč) projde
+standardním opakováním (1 min, 5 min, 30 min, 2 h) a po 5. pokusu skončí jako `FAILED` s upozorněním pro obsluhu.
+
 ## Paměť (1 GB RAM)
 
 Změřeno lokálně na produkčním stacku po 600 požadavcích (tj. bez nákupů): **aplikace ≈ 280 MiB** (limit kontejneru 520), **Postgres ≈ 30 MiB**
