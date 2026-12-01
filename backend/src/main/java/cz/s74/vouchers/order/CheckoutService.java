@@ -95,6 +95,7 @@ public class CheckoutService {
         String frontend = props.frontendBaseUrlNoSlash();
         // Stripe vyžaduje expiraci minimálně 30 min od vytvoření; minuta rezervy kryje latenci požadavku.
         Instant expiresAt = now.plus(Duration.ofMinutes(props.stripe().checkoutExpiryMinutes() + 1L));
+        String productName = OfferService.productName(offer.id());
         CheckoutGateway.CreatedSession session;
         try {
             session = gateway.createSession(new CheckoutGateway.SessionRequest(
@@ -104,7 +105,7 @@ public class CheckoutService {
                     order.getAmountMinor(),
                     order.getCurrency(),
                     email,
-                    "Dárkový voucher S74 wine&café – " + Money.czk(offer.amountCzk()),
+                    "Dárkový voucher S74 wine&café – " + (productName == null ? Money.czk(offer.amountCzk()) : productName),
                     "Jednorázový voucher, platnost " + props.voucher().validityMonths() + " měsíců od vystavení.",
                     frontend + "/order-success.html?session_id={CHECKOUT_SESSION_ID}",
                     frontend + "/checkout.html?offer=" + offer.id() + "&cancelled=1",

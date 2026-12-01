@@ -49,6 +49,8 @@ s74:
         amount-czk: 1000
       - id: CZK_2000
         amount-czk: 2000
+      - id: wine-gritsch-magnum
+        amount-czk: 1199
   stripe:
     api-key: ${STRIPE_API_KEY:}
     webhook-secret: ${STRIPE_WEBHOOK_SECRET:}

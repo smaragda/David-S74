@@ -2,6 +2,7 @@ package cz.s74.vouchers.email;
 
 import cz.s74.vouchers.common.Money;
 import cz.s74.vouchers.config.S74Properties;
+import cz.s74.vouchers.offer.OfferService;
 import cz.s74.vouchers.order.VoucherOrder;
 import cz.s74.vouchers.voucher.Voucher;
 import cz.s74.vouchers.voucher.VoucherCodes;
@@ -47,6 +48,8 @@ public class VoucherMailer {
     MimeMessage build(Voucher voucher, VoucherOrder order, String recipient) throws Exception {
         String value = Money.czkFromMinor(voucher.getAmountMinor());
         Context ctx = new Context(Locale.forLanguageTag("cs"));
+        String productName = OfferService.productName(order.getOfferId());
+        ctx.setVariable("productName", productName);
         ctx.setVariable("value", value);
         ctx.setVariable("code", VoucherCodes.format(voucher.getCode()));
         ctx.setVariable("validUntil", CZ_DATE.format(voucher.getValidUntil()));
@@ -55,8 +58,9 @@ public class VoucherMailer {
         ctx.setVariable("termsUrl", props.frontendBaseUrlNoSlash() + props.voucher().termsPath());
         ctx.setVariable("replyTo", props.mail().replyTo());
         ctx.setVariable("qrCid", QR_CID);
-        ClassPathResource art = new ClassPathResource("voucher-art/" + voucher.getAmountMinor() / 100 + ".jpg");
-        boolean hasArt = voucher.getAmountMinor() % 100 == 0 && art.exists();
+        String artId = productName == null ? Long.toString(voucher.getAmountMinor() / 100) : order.getOfferId();
+        ClassPathResource art = new ClassPathResource("voucher-art/" + artId + ".jpg");
+        boolean hasArt = (productName != null || voucher.getAmountMinor() % 100 == 0) && art.exists();
         if (hasArt) {
             ctx.setVariable("artCid", ART_CID);
         }
@@ -68,7 +72,7 @@ public class VoucherMailer {
         helper.setFrom(new InternetAddress(props.mail().from(), false));
         helper.setReplyTo(new InternetAddress(props.mail().replyTo(), false));
         helper.setTo(recipient);
-        helper.setSubject("Váš dárkový voucher do S74 wine&café – " + value);
+        helper.setSubject("Váš dárkový voucher do S74 wine&café – " + (productName == null ? value : productName));
         helper.setText(text, html);
         String qrContent = props.publicBaseUrlNoSlash() + "/staff/v/" + voucher.getCode();
         helper.addInline(QR_CID, new ByteArrayResource(qr.png(qrContent, 600)), "image/png");

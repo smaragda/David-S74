@@ -8,6 +8,7 @@ import cz.s74.vouchers.config.S74Properties;
 import cz.s74.vouchers.email.QrCodeService;
 import cz.s74.vouchers.email.EmailDelivery;
 import cz.s74.vouchers.email.EmailDeliveryRepository;
+import cz.s74.vouchers.offer.OfferService;
 import cz.s74.vouchers.stripe.FulfillmentService;
 import cz.s74.vouchers.stripe.PaymentProviderException;
 import cz.s74.vouchers.voucher.Voucher;
@@ -84,7 +85,7 @@ public class OrderStatusController {
     }
 
     /** Voucher zobrazený zákazníkovi po platbě: formátovaný kód, platnost (ISO datum) a QR jako data URI. */
-    public record VoucherDto(String code, String validUntil, long amountCzk, String qrDataUri) {}
+    public record VoucherDto(String code, String validUntil, long amountCzk, String qrDataUri, String offerId, String productName) {}
 
     @GetMapping("/orders/status")
     public StatusResponse status(@RequestParam("session_id") String sessionId, HttpServletRequest http) {
@@ -147,7 +148,8 @@ public class OrderStatusController {
         audit.system("VOUCHER_DISPLAYED", v.getId(), order.getId(), Map.of("channel", "return-page"));
         String qrContent = props.publicBaseUrlNoSlash() + "/staff/v/" + v.getCode();
         String dataUri = "data:image/png;base64," + Base64.getEncoder().encodeToString(qr.png(qrContent, 360));
-        return new VoucherDto(VoucherCodes.format(v.getCode()), v.getValidUntil().toString(), v.getAmountMinor() / 100, dataUri);
+        return new VoucherDto(VoucherCodes.format(v.getCode()), v.getValidUntil().toString(), v.getAmountMinor() / 100, dataUri,
+                order.getOfferId(), OfferService.productName(order.getOfferId()));
     }
 
     private String emailStatus(VoucherOrder order) {

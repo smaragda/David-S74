@@ -12,7 +12,8 @@
             <tr><td style="padding:32px 28px 8px 28px;text-align:center;">
                 <div style="font-size:13px;letter-spacing:0.14em;text-transform:uppercase;color:#6a5a50;">S74 wine&amp;café</div>
                 <h1 style="margin:10px 0 4px 0;font-family:Georgia,'Times New Roman',serif;font-weight:600;font-size:30px;color:#1f1a17;">Dárkový voucher</h1>
-                <div style="font-family:Georgia,'Times New Roman',serif;font-size:44px;font-weight:600;color:#b1442f;" th:text="${value}">1 000 Kč</div>
+                <p th:if="${productName}" th:text="${productName}"></p>
+                <div th:unless="${productName}" style="font-family:Georgia,'Times New Roman',serif;font-size:44px;font-weight:600;color:#b1442f;" th:text="${value}">1 000 Kč</div>
             </td></tr>
             <tr th:if="${artCid}"><td style="padding:16px 16px 0 16px;">
                 <img th:src="|cid:${artCid}|" width="528" alt="" style="display:block;width:100%;max-width:528px;height:auto;border:0;">
@@ -25,11 +26,12 @@
             </td></tr>
             <tr><td style="padding:8px 28px 4px 28px;">
                 <h2 style="font-size:17px;margin:16px 0 6px 0;">Jak voucher uplatnit</h2>
-                <p style="margin:0;font-size:15px;line-height:1.5;">Ukažte QR kód nebo kód obsluze při placení v S74 wine&amp;café, Slezská 856/74, Praha 3. Aktuální otevírací dobu najdete na <a th:href="${siteUrl}" th:text="${siteUrl}" style="color:#b1442f;">s74.cz</a>.</p>
+                <p style="margin:0;font-size:15px;line-height:1.5;">Ukažte QR kód nebo kód obsluze <th:block th:text="${productName != null ? 'při vyzvednutí 1 láhve' : 'při placení'}">při placení</th:block> v S74 wine&amp;café, Slezská 856/74, Praha 3. Aktuální otevírací dobu najdete na <a th:href="${siteUrl}" th:text="${siteUrl}" style="color:#b1442f;">s74.cz</a>.</p>
                 <h2 style="font-size:17px;margin:20px 0 6px 0;">Podmínky v kostce</h2>
                 <ul style="margin:0;padding-left:20px;font-size:15px;line-height:1.55;">
-                    <li>Voucher lze uplatnit <strong>jednorázově</strong>, najednou v plné hodnotě.</li>
-                    <li>Je-li útrata nižší než hodnota voucheru, <strong>nevyužitý rozdíl propadá</strong>. Je-li vyšší, rozdíl doplatíte.</li>
+                    <li>Voucher lze uplatnit <strong>jednorázově</strong>.</li>
+                    <li th:if="${productName}">Víno vydáváme pouze osobám od 18 let.</li>
+                    <li th:unless="${productName}">Je-li útrata nižší než hodnota voucheru, <strong>nevyužitý rozdíl propadá</strong>. Je-li vyšší, rozdíl doplatíte.</li>
                     <li>Voucher nelze směnit za hotovost.</li>
                     <li>Voucher je na doručitele: kdo zná kód, může jej uplatnit. Chraňte ho jako hotovost.</li>
                     <li>Po uplatnění voucher zaniká.</li>

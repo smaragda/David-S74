@@ -3,6 +3,8 @@ package cz.s74.vouchers.staff;
 import cz.s74.vouchers.audit.AuditService;
 import cz.s74.vouchers.common.Formats;
 import cz.s74.vouchers.config.RateLimits;
+import cz.s74.vouchers.offer.OfferService;
+import cz.s74.vouchers.order.OrderRepository;
 import cz.s74.vouchers.voucher.RedemptionService;
 import cz.s74.vouchers.voucher.Voucher;
 import cz.s74.vouchers.voucher.VoucherCodes;
@@ -35,6 +37,7 @@ public class StaffController {
             "Příliš mnoho neúspěšných pokusů. Zkuste to za 15 minut nebo se obraťte na vedoucího.";
 
     private final VoucherRepository vouchers;
+    private final OrderRepository orders;
     private final StaffUserRepository users;
     private final RedemptionService redemption;
     private final AuditService audit;
@@ -44,6 +47,7 @@ public class StaffController {
 
     public StaffController(
             VoucherRepository vouchers,
+            OrderRepository orders,
             StaffUserRepository users,
             RedemptionService redemption,
             AuditService audit,
@@ -51,6 +55,7 @@ public class StaffController {
             Formats formats,
             Clock clock) {
         this.vouchers = vouchers;
+        this.orders = orders;
         this.users = users;
         this.redemption = redemption;
         this.audit = audit;
@@ -134,7 +139,11 @@ public class StaffController {
         }
         String target = "redirect:/staff/v/" + code.get();
         if (!"true".equals(acknowledged)) {
-            redirect.addFlashAttribute("error", "Před uplatněním potvrďte, že jste zákazníka upozornili na propadnutí rozdílu.");
+            String offerId = orders.findById(voucher.get().getOrderId()).orElseThrow().getOfferId();
+            String message = OfferService.productName(offerId) == null
+                    ? "Před uplatněním potvrďte, že jste zákazníka upozornili na propadnutí rozdílu."
+                    : "Před uplatněním potvrďte věk zákazníka a dostupnost lahve.";
+            redirect.addFlashAttribute("error", message);
             return target;
         }
         RedemptionService.Result result = redemption.redeem(voucher.get().getId(), staff.getId(), note, request.getRemoteAddr());
@@ -167,6 +176,7 @@ public class StaffController {
         String redeemedByName = v.getRedeemedBy() == null
                 ? null
                 : users.findById(v.getRedeemedBy()).map(StaffUser::getDisplayName).orElse("neznámý účet");
-        return VoucherView.of(v, LocalDate.now(clock), Instant.now(clock), staff.getId(), redeemedByName, formats);
+        String offerId = orders.findById(v.getOrderId()).orElseThrow().getOfferId();
+        return VoucherView.of(v, offerId, LocalDate.now(clock), Instant.now(clock), staff.getId(), redeemedByName, formats);
     }
 }

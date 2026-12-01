@@ -36,10 +36,25 @@ class CheckoutApiTest extends AbstractIT {
                 .andExpect(jsonPath("$.termsVersion").value("2026-11"))
                 .andExpect(jsonPath("$.termsUrl").value("http://localhost:8000/obchodni-podminky-vouchery.html"))
                 .andExpect(jsonPath("$.testMode").value(true))
-                .andExpect(jsonPath("$.offers.length()").value(3))
+                .andExpect(jsonPath("$.offers.length()").value(4))
                 .andExpect(jsonPath("$.offers[1].id").value("CZK_1000"))
                 .andExpect(jsonPath("$.offers[1].amountCzk").value(1000))
-                .andExpect(jsonPath("$.offers[1].label").value("Voucher v hodnotě 1 000 Kč"));
+                .andExpect(jsonPath("$.offers[1].label").value("Voucher v hodnotě 1 000 Kč"))
+                .andExpect(jsonPath("$.offers[3].id").value("wine-gritsch-magnum"))
+                .andExpect(jsonPath("$.offers[3].amountCzk").value(1199))
+                .andExpect(jsonPath("$.offers[3].productName").value(containsString("Magnum 1,5 l")));
+    }
+
+    @Test
+    void wineVoucherKeepsProductIdentityAfterPayment() throws Exception {
+        issueVoucher("wine-gritsch-magnum", "jana@example.com");
+
+        assertThat(gateway.lastRequest().amountMinor()).isEqualTo(119_900L);
+        assertThat(gateway.lastRequest().productName()).contains("Roman Gritsch");
+        mvc.perform(get("/api/public/orders/status").param("session_id", gateway.lastSessionId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.voucher.offerId").value("wine-gritsch-magnum"))
+                .andExpect(jsonPath("$.voucher.productName").value(containsString("Magnum 1,5 l")));
     }
 
     @Test

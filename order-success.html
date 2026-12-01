@@ -33,13 +33,14 @@
             <div class="voucher-card__details">
                 <img class="voucher-card__qr" id="voucher-qr" width="240" height="240" alt="QR kód voucheru">
                 <div>
+                    <p id="voucher-product" hidden></p>
                     <p class="voucher-card__amount" id="voucher-amount"></p>
                     <p class="voucher-card__valid">Platí do <strong id="voucher-valid"></strong></p>
                     <p class="field-hint">Kód pro ruční zadání</p>
                     <p class="voucher-card__code" id="voucher-code"></p>
                 </div>
             </div>
-            <p class="microcopy">Ukažte QR kód nebo kód obsluze při placení. Voucher je jednorázový, nevyužitý rozdíl hodnoty propadá a kdo zná kód, může ho uplatnit &ndash; nesdílejte ho veřejně. Stejný voucher vám přijde i e-mailem. Tady se zobrazuje jen krátce po platbě, uložte si ho proto hned (screenshot nebo tisk).</p>
+            <p class="microcopy"><span id="voucher-amount-note">Ukažte QR kód nebo kód obsluze při placení. Nevyužitý rozdíl hodnoty propadá.</span><span id="voucher-wine-note" hidden>Ukažte kód obsluze při vyzvednutí 1 láhve. Pouze pro osoby od 18 let.</span> Voucher je jednorázový a kdo zná kód, může ho uplatnit &ndash; nesdílejte ho veřejně. Stejný voucher vám přijde i e-mailem. Tady se zobrazuje jen krátce po platbě, uložte si ho proto hned (screenshot nebo tisk).</p>
             <button type="button" class="btn btn-outline voucher-card__print" id="voucher-print">Vytisknout / uložit jako PDF</button>
         </div>
         <p class="order-ref" id="order-ref" hidden>Číslo objednávky: <strong id="order-ref-value"></strong></p>

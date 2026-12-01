@@ -97,7 +97,7 @@ public class AdminController {
         List<Row> rows = found.stream()
                 .map(v -> {
                     VoucherOrder o = orders.findById(v.getOrderId()).orElseThrow();
-                    return new Row(v.getId(), VoucherView.of(v, today, now, me.getId(), null, formats),
+                    return new Row(v.getId(), VoucherView.of(v, o.getOfferId(), today, now, me.getId(), null, formats),
                             o.getCustomerEmail(), o.orderRef());
                 })
                 .toList();
@@ -120,7 +120,7 @@ public class AdminController {
         String redeemedBy = d.voucher().getRedeemedBy() == null
                 ? null
                 : users.findById(d.voucher().getRedeemedBy()).map(StaffUser::getDisplayName).orElse("neznámý účet");
-        model.addAttribute("v", VoucherView.of(d.voucher(), LocalDate.now(clock), Instant.now(clock), me.getId(), redeemedBy, formats));
+        model.addAttribute("v", VoucherView.of(d.voucher(), d.order().getOfferId(), LocalDate.now(clock), Instant.now(clock), me.getId(), redeemedBy, formats));
         model.addAttribute("id", id);
         model.addAttribute("order", d.order());
         model.addAttribute("orderAmount", formats.money(d.order().getAmountMinor()));

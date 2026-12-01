@@ -109,6 +109,33 @@ class EmailOutboxTest extends AbstractIT {
     }
 
     @Test
+    void wineVoucherEmailContainsTheBottleAndMatchingArtwork() throws Exception {
+        issueVoucher("wine-gritsch-magnum", "vino@example.com");
+        outbox.processDue();
+
+        assertThat(deliveryField("status")).isEqualTo("SENT");
+        List<Part> parts = new ArrayList<>();
+        collect(greenMail.getReceivedMessages()[0], parts);
+        List<String> bodies = new ArrayList<>();
+        List<Part> images = new ArrayList<>();
+        for (Part part : parts) {
+            if (part.isMimeType("text/*")) {
+                bodies.add((String) part.getContent());
+            } else if (part.isMimeType("image/jpeg")) {
+                images.add(part);
+            }
+        }
+        assertThat(bodies).hasSize(2).allSatisfy(body -> assertThat(body)
+                .contains("Roman Gritsch", "1 láhve", "od 18 let")
+                .doesNotContain("nevyužitý rozdíl propadá"));
+        assertThat(images).hasSize(1);
+        try (InputStream in = images.getFirst().getInputStream()) {
+            assertThat(in.readAllBytes())
+                    .isEqualTo(new ClassPathResource("voucher-art/wine-gritsch-magnum.jpg").getContentAsByteArray());
+        }
+    }
+
+    @Test
     void sendsVoucherWithoutArtworkForUnillustratedAmount() throws Exception {
         var voucher = issueVoucher("CZK_1000", "jana@example.com");
         jdbc.update("update voucher set amount_minor = ? where id = ?", 150_000, voucher.getId());

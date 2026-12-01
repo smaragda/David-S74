@@ -11,12 +11,14 @@
         <p class="flash flash--info" th:if="${info}" th:text="${info}">Info</p>
 
         <div class="big-confirm" th:if="${v.justRedeemedByMe}" role="status">
-            <p class="big-confirm__title">UPLATNĚNO – odečtěte <span th:text="${v.amount}">1 000 Kč</span> v pokladně</p>
+            <p class="big-confirm__title" th:if="${v.productName}">UPLATNĚNO – vydejte 1 láhev <span th:text="${v.productName}"></span></p>
+            <p class="big-confirm__title" th:unless="${v.productName}">UPLATNĚNO – odečtěte <span th:text="${v.amount}">1 000 Kč</span> v pokladně</p>
             <p>Uplatněno <strong th:text="${v.redeemedAtLabel}">dnes 12:00</strong>, obsluha <strong th:text="${v.redeemedByName}">Jméno</strong>.</p>
             <p th:if="${v.note}">Poznámka: <span th:text="${v.note}"></span></p>
         </div>
 
-        <div class="amount" th:text="${v.amount}">1 000 Kč</div>
+        <h1 th:if="${v.productName}" th:text="${v.productName}"></h1>
+        <div class="amount" th:unless="${v.productName}" th:text="${v.amount}">1 000 Kč</div>
         <span class="badge" th:classappend="${v.badgeClass}" th:text="${v.statusLabel}">Platný</span>
 
         <dl class="kv">
@@ -35,13 +37,14 @@
         <form class="stacked-form redeem-form" th:if="${v.redeemable}" th:action="@{/staff/v/{code}/redeem(code=${v.code})}" method="post">
             <label class="check-row">
                 <input type="checkbox" name="acknowledged" value="true">
-                <span>Zákazníka jsem upozornil(a), že je-li útrata nižší než <span th:text="${v.amount}">1 000 Kč</span>, nevyužitý rozdíl propadá.</span>
+                <span th:if="${v.productName}">Ověřil(a) jsem, že zákazník dosáhl věku 18 let a láhev je připravena k vydání.</span>
+                <span th:unless="${v.productName}">Zákazníka jsem upozornil(a), že je-li útrata nižší než <span th:text="${v.amount}">1 000 Kč</span>, nevyužitý rozdíl propadá.</span>
             </label>
             <label>
                 Číslo účtenky / poznámka (volitelné)
                 <input type="text" name="note" maxlength="255" autocomplete="off">
             </label>
-            <button type="submit" class="primary-button" th:text="|Uplatnit voucher ${v.amount}|">Uplatnit voucher</button>
+            <button type="submit" class="primary-button" th:text="${v.productName != null ? 'Uplatnit poukaz na víno' : 'Uplatnit voucher ' + v.amount}">Uplatnit voucher</button>
         </form>
 
         <p class="section-gap"><a class="ghost-link" th:href="@{/staff}">Ověřit další kód</a></p>

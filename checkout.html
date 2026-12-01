@@ -37,7 +37,9 @@
             <div class="detail-card">
                 <p class="offer-price" id="offer-price">1&nbsp;000&nbsp;Kč</p>
                 <h2 id="offer-name">Voucher</h2>
-                <p class="microcopy">Voucher lze využít na cokoli z nabídky S74 wine&amp;café. Platnost <span id="validity-months">12</span> měsíců od vystavení.</p>
+                <p class="microcopy" id="amount-offer-note">Voucher lze využít na cokoli z nabídky S74 wine&amp;café.</p>
+                <p class="microcopy" id="wine-offer-note" hidden>Poukaz na 1 láhev k vyzvednutí v S74 wine&amp;café. Pouze pro osoby od 18 let.</p>
+                <p class="microcopy">Platnost <span id="validity-months">12</span> měsíců od vystavení.</p>
             </div>
 
             <form class="stacked-form" id="checkout-form" novalidate>
@@ -54,7 +56,7 @@
 
                 <label class="checkbox-row" for="terms">
                     <input type="checkbox" id="terms" name="terms" required>
-                    <span>Souhlasím s <a id="terms-link" href="obchodni-podminky-vouchery.html" target="_blank" rel="noopener">obchodními podmínkami</a> a beru na vědomí, že voucher je jednorázový a nevyužitý rozdíl hodnoty propadá.</span>
+                    <span>Souhlasím s <a id="terms-link" href="obchodni-podminky-vouchery.html" target="_blank" rel="noopener">obchodními podmínkami</a><span id="amount-terms-note"> a beru na vědomí, že voucher je jednorázový a nevyužitý rozdíl hodnoty propadá</span>.</span>
                 </label>
 
                 <p class="form-message form-message--error" id="form-error" role="alert" hidden></p>

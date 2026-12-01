@@ -68,6 +68,20 @@ class StaffFlowTest extends AbstractIT {
     }
 
     @Test
+    void wineVoucherTellsStaffToCheckAgeAndHandOutTheBottle() throws Exception {
+        issueVoucher("wine-gritsch-magnum", "vino@example.com");
+        var wine = vouchers.findByOrderId(gateway.lastRequest().orderId()).orElseThrow();
+        String path = "/staff/v/" + wine.getCode();
+        mvc.perform(get(path).with(asBarista()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("dosáhl věku 18 let")));
+        mvc.perform(post(path + "/redeem").with(asBarista()).with(csrf()).param("acknowledged", "true"))
+                .andExpect(redirectedUrl(path));
+        mvc.perform(get(path).with(asBarista()))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("vydejte 1 láhev")));
+    }
+
+    @Test
     void staticAssetsArePublicAndNeverBecomeTheSavedLoginTarget() throws Exception {
         for (String asset : new String[] {"/app.css", "/staff-ui.css", "/fonts/fonts.css"}) {
             mvc.perform(get(asset)).andExpect(status().isOk());

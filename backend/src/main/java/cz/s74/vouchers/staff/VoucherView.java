@@ -1,6 +1,7 @@
 package cz.s74.vouchers.staff;
 
 import cz.s74.vouchers.common.Formats;
+import cz.s74.vouchers.offer.OfferService;
 import cz.s74.vouchers.voucher.Voucher;
 import cz.s74.vouchers.voucher.VoucherCodes;
 import java.time.Duration;
@@ -13,6 +14,7 @@ public record VoucherView(
         String code,
         String maskedCode,
         String amount,
+        String productName,
         String statusLabel,
         String badgeClass,
         String validUntil,
@@ -25,7 +27,7 @@ public record VoucherView(
         boolean justRedeemedByMe) {
 
     public static VoucherView of(
-            Voucher v, LocalDate today, Instant now, UUID currentStaffId, String redeemedByName, Formats formats) {
+            Voucher v, String offerId, LocalDate today, Instant now, UUID currentStaffId, String redeemedByName, Formats formats) {
         Voucher.EffectiveStatus status = v.effectiveStatus(today);
         String label;
         String badge;
@@ -56,6 +58,7 @@ public record VoucherView(
                 v.getCode(),
                 VoucherCodes.mask(v.getCode()),
                 formats.money(v.getAmountMinor()),
+                OfferService.productName(offerId),
                 label,
                 badge,
                 formats.date(v.getValidUntil()),

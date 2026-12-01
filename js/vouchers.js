@@ -4,6 +4,7 @@
     'use strict';
 
     const API = String(window.S74_VOUCHER_API || '').replace(/\/+$/, '');
+    const WINE_OFFER_ID = "wine-gritsch-magnum";
     const ART_AMOUNTS = new Set([500, 1000, 2000]);
     const NBSP = ' ';
 
@@ -31,11 +32,12 @@
         if (element) element.hidden = !visible;
     }
 
-    function setVoucherArt(image, amount) {
+    function setVoucherArt(image, { id, offerId, amountCzk }) {
         image.onerror = function () { show(image, false); };
-        const hasArt = ART_AMOUNTS.has(amount);
+        const isWine = (offerId || id) === WINE_OFFER_ID;
+        const hasArt = isWine || ART_AMOUNTS.has(amountCzk);
         if (hasArt) {
-            image.src = 'images/vouchery/web/' + amount + '.jpg';
+            image.src = 'images/vouchery/web/' + (isWine ? WINE_OFFER_ID : amountCzk) + '.jpg';
         } else {
             image.removeAttribute('src');
         }
@@ -89,7 +91,7 @@
                 image.alt = '';
                 image.width = 1344;
                 image.height = 768;
-                setVoucherArt(image, offer.amountCzk);
+                setVoucherArt(image, offer);
 
                 const price = document.createElement('p');
                 price.className = 'offer-price';
@@ -159,6 +161,9 @@
             termsVersion = data.termsVersion;
             byId('offer-price').textContent = formatCzk(offer.amountCzk);
             byId('offer-name').textContent = offer.label;
+            show(byId('amount-offer-note'), !offer.productName);
+            show(byId('wine-offer-note'), Boolean(offer.productName));
+            show(byId('amount-terms-note'), !offer.productName);
             if (data.termsUrl) byId('terms-link').href = data.termsUrl;
             setValidity(data.validityMonths);
             show(offerError, false);
@@ -272,8 +277,15 @@
                 show(card, false);
                 return;
             }
-            setVoucherArt(byId('voucher-art'), voucher.amountCzk);
-            byId('voucher-amount').textContent = formatCzk(voucher.amountCzk);
+            setVoucherArt(byId('voucher-art'), voucher);
+            const product = byId('voucher-product');
+            product.textContent = voucher.productName || '';
+            show(product, Boolean(voucher.productName));
+            const amount = byId('voucher-amount');
+            amount.textContent = formatCzk(voucher.amountCzk);
+            show(amount, !voucher.productName);
+            show(byId('voucher-wine-note'), Boolean(voucher.productName));
+            show(byId('voucher-amount-note'), !voucher.productName);
             byId('voucher-qr').src = voucher.qrDataUri;
             byId('voucher-code').textContent = voucher.code;
             const valid = new Date(voucher.validUntil + 'T00:00:00');

@@ -10,6 +10,7 @@
         <p class="flash flash--error" th:if="${error}" th:text="${error}"></p>
         <p class="flash flash--info" th:if="${info}" th:text="${info}"></p>
 
+        <p th:if="${v.productName}" th:text="${v.productName}"></p>
         <div class="amount" th:text="${v.amount}">1 000 Kč</div>
         <span class="badge" th:classappend="${v.badgeClass}" th:text="${v.statusLabel}">Platný</span>
         <p class="flash flash--error" th:if="${order.attentionRequired}" th:text="${'K řešení: ' + order.attentionReason}"></p>
