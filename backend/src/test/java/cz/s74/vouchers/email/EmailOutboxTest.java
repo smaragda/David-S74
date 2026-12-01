@@ -9,7 +9,6 @@ import com.google.zxing.client.j2se.BufferedImageLuminanceSource;
 import com.google.zxing.common.HybridBinarizer;
 import com.icegreen.greenmail.junit5.GreenMailExtension;
 import com.icegreen.greenmail.util.ServerSetupTest;
-import jakarta.mail.BodyPart;
 import jakarta.mail.Multipart;
 import jakarta.mail.Part;
 import jakarta.mail.internet.MimeMessage;
@@ -23,6 +22,7 @@ import javax.imageio.ImageIO;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.ClassPathResource;
 
 class EmailOutboxTest extends AbstractIT {
 
@@ -73,6 +73,7 @@ class EmailOutboxTest extends AbstractIT {
         String html = null;
         String text = null;
         byte[] png = null;
+        byte[] artwork = null;
         for (Part p : parts) {
             if (p.isMimeType("text/html")) {
                 html = (String) p.getContent();
@@ -81,6 +82,11 @@ class EmailOutboxTest extends AbstractIT {
             } else if (p.isMimeType("image/png")) {
                 try (InputStream in = p.getInputStream()) {
                     png = in.readAllBytes();
+                }
+            } else if (p.isMimeType("image/jpeg")) {
+                assertThat(p.getHeader("Content-ID")).containsExactly("<voucher-art>");
+                try (InputStream in = p.getInputStream()) {
+                    artwork = in.readAllBytes();
                 }
             }
         }
@@ -95,10 +101,36 @@ class EmailOutboxTest extends AbstractIT {
             assertThat(body).contains("http://localhost:8000/obchodni-podminky-vouchery.html");
             assertThat(body).contains(voucher.getOrderId().toString().substring(0, 8).toUpperCase());
         }
-        assertThat(html).contains("cid:voucher-qr").doesNotContain("http://localhost:8000/images");
+        assertThat(html).contains("cid:voucher-qr", "cid:voucher-art").doesNotContain("http://localhost:8000/images");
+        assertThat(artwork).isEqualTo(new ClassPathResource("voucher-art/1000.jpg").getContentAsByteArray());
         assertThat(png).isNotNull();
         // QR vede na stránku obsluhy; neobsahuje heslo ani token
         assertThat(qrText(png)).isEqualTo("http://localhost:8080/staff/v/" + voucher.getCode());
+    }
+
+    @Test
+    void sendsVoucherWithoutArtworkForUnillustratedAmount() throws Exception {
+        var voucher = issueVoucher("CZK_1000", "jana@example.com");
+        jdbc.update("update voucher set amount_minor = ? where id = ?", 150_000, voucher.getId());
+
+        outbox.processDue();
+
+        assertThat(deliveryField("status")).isEqualTo("SENT");
+        List<Part> parts = new ArrayList<>();
+        collect(greenMail.getReceivedMessages()[0], parts);
+        List<String> html = new ArrayList<>();
+        List<Part> qr = new ArrayList<>();
+        for (Part part : parts) {
+            assertThat(part.isMimeType("image/jpeg")).isFalse();
+            if (part.isMimeType("text/html")) {
+                html.add((String) part.getContent());
+            } else if (part.isMimeType("image/png")) {
+                qr.add(part);
+            }
+        }
+        assertThat(html).singleElement().asString().contains("1 500 Kč", "cid:voucher-qr")
+                .doesNotContain("cid:voucher-art");
+        assertThat(qr).hasSize(1);
     }
 
     @Test

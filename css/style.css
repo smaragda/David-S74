@@ -1201,12 +1201,8 @@ h3 {
     color: var(--color-paper-light);
 }
 
-.voucher-hero-grid {
-    display: grid;
-    align-items: center;
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-    gap: clamp(2rem, 6vw, 6rem);
-    padding-block: clamp(3.5rem, 8vw, 6.5rem);
+.voucher-hero .section-shell {
+    padding-block: clamp(2.5rem, 5vw, 4.5rem);
 }
 
 .voucher-hero .eyebrow {
@@ -1214,7 +1210,7 @@ h3 {
 }
 
 .voucher-hero .section-title {
-    max-width: 11ch;
+    max-width: 22ch;
     color: var(--color-paper-light);
     font-size: clamp(2.8rem, 5.4vw, 4.8rem);
 }
@@ -1225,17 +1221,13 @@ h3 {
     font-size: clamp(1.05rem, 1.4vw, 1.25rem);
 }
 
-.voucher-hero-media {
-    position: relative;
-    aspect-ratio: 5 / 4;
-    overflow: hidden;
-    background: var(--color-ink-soft);
+.voucher-art {
+    width: 100%;
+    height: auto;
 }
 
-.voucher-hero-media img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+.offer-card .voucher-art {
+    margin-bottom: 1.25rem;
 }
 
 .voucher-section {
@@ -1262,7 +1254,6 @@ h3 {
 
 .offer-card {
     display: flex;
-    min-height: 19rem;
     flex-direction: column;
     justify-content: space-between;
     gap: 2rem;
@@ -1297,12 +1288,6 @@ h3 {
     font-weight: 700;
     letter-spacing: 0.2em;
     text-transform: uppercase;
-}
-
-.offer-card p:not(.offer-price) {
-    color: var(--color-muted);
-    font-size: 0.95rem;
-    line-height: 1.6;
 }
 
 .offer-actions .btn {
@@ -1572,7 +1557,7 @@ h3 {
 
 .voucher-card {
     position: relative;
-    max-width: 24rem;
+    max-width: 32rem;
     margin: 1.75rem auto 0;
     padding: 1.75rem 1.5rem;
     border: 1px solid var(--color-copper);
@@ -1582,11 +1567,20 @@ h3 {
     text-align: center;
 }
 
+.voucher-card__details {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    margin-top: 0.75rem;
+}
+
 .voucher-card__amount {
-    margin-bottom: 0.9rem;
+    margin-bottom: 0.4rem;
     color: var(--color-wine);
     font-family: var(--font-display);
-    font-size: clamp(2.4rem, 10vw, 3.4rem);
+    font-size: clamp(1.7rem, 6vw, 2.2rem);
     font-weight: 500;
     line-height: 1;
     letter-spacing: -0.04em;
@@ -1594,16 +1588,15 @@ h3 {
 
 .voucher-card__qr {
     display: block;
-    width: min(100%, 15rem);
+    width: min(100%, 8rem);
     height: auto;
-    margin: 0 auto 0.9rem;
 }
 
 .voucher-card__code {
     margin: 0.15rem 0 0.7rem;
     color: var(--color-ink);
     font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-    font-size: clamp(1.25rem, 6vw, 1.6rem);
+    font-size: clamp(1rem, 4vw, 1.25rem);
     font-weight: 700;
     letter-spacing: 0.06em;
 }
@@ -1619,23 +1612,14 @@ h3 {
 }
 
 @media (max-width: 56rem) {
-    .voucher-hero-grid,
     .conditions-grid {
         grid-template-columns: 1fr;
-    }
-
-    .voucher-hero-media {
-        aspect-ratio: 16 / 10;
     }
 }
 
 @media (max-width: 40rem) {
     .voucher-page-main {
         padding-inline: 1rem;
-    }
-
-    .offer-card {
-        min-height: 0;
     }
 }
 
@@ -1651,9 +1635,11 @@ h3 {
 
 @media print {
     body[data-page="order-status"] {
+        min-height: 0;
         background: #fff;
     }
 
+    body[data-page="order-status"] .skip-link,
     body[data-page="order-status"] .privacy-header,
     body[data-page="order-status"] .footer,
     body[data-page="order-status"] .eyebrow,
@@ -1663,11 +1649,20 @@ h3 {
     body[data-page="order-status"] .order-ref,
     body[data-page="order-status"] .button-stack,
     body[data-page="order-status"] .form-note,
+    body[data-page="order-status"] .voucher-card .microcopy,
     body[data-page="order-status"] .voucher-card__print {
         display: none !important;
     }
 
+    body[data-page="order-status"] .voucher-page-main {
+        display: block;
+        min-height: 0;
+        padding: 0;
+    }
+
     body[data-page="order-status"] .voucher-panel {
+        width: auto;
+        padding: 0;
         border: none;
         background: #fff;
         box-shadow: none;

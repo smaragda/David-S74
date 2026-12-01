@@ -4,6 +4,7 @@
     'use strict';
 
     const API = String(window.S74_VOUCHER_API || '').replace(/\/+$/, '');
+    const ART_AMOUNTS = new Set([500, 1000, 2000]);
     const NBSP = ' ';
 
     const ERROR_MESSAGES = {
@@ -28,6 +29,17 @@
 
     function show(element, visible) {
         if (element) element.hidden = !visible;
+    }
+
+    function setVoucherArt(image, amount) {
+        image.onerror = function () { show(image, false); };
+        const hasArt = ART_AMOUNTS.has(amount);
+        if (hasArt) {
+            image.src = 'images/vouchery/web/' + amount + '.jpg';
+        } else {
+            image.removeAttribute('src');
+        }
+        show(image, hasArt);
     }
 
     // Vrací { status, data }; data je JSON nebo null. Při síťové chybě vyhodí výjimku.
@@ -72,15 +84,20 @@
                 card.className = 'offer-card';
 
                 const body = document.createElement('div');
+                const image = document.createElement('img');
+                image.className = 'voucher-art';
+                image.alt = '';
+                image.width = 1344;
+                image.height = 768;
+                setVoucherArt(image, offer.amountCzk);
+
                 const price = document.createElement('p');
                 price.className = 'offer-price';
                 price.textContent = formatCzk(offer.amountCzk);
                 const title = document.createElement('h3');
                 title.textContent = offer.label;
                 title.className = 'offer-title';
-                const text = document.createElement('p');
-                text.textContent = 'Ideální jako dárek. Lze využít na cokoli z naší nabídky – od ranní kávy až po večerní láhev vína.';
-                body.append(price, title, text);
+                body.append(image, price, title);
 
                 const actions = document.createElement('div');
                 actions.className = 'offer-actions';
@@ -255,6 +272,7 @@
                 show(card, false);
                 return;
             }
+            setVoucherArt(byId('voucher-art'), voucher.amountCzk);
             byId('voucher-amount').textContent = formatCzk(voucher.amountCzk);
             byId('voucher-qr').src = voucher.qrDataUri;
             byId('voucher-code').textContent = voucher.code;

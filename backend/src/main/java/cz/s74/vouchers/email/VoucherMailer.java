@@ -10,6 +10,7 @@ import jakarta.mail.internet.MimeMessage;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import org.springframework.core.io.ByteArrayResource;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
@@ -22,6 +23,7 @@ public class VoucherMailer {
 
     static final DateTimeFormatter CZ_DATE = DateTimeFormatter.ofPattern("d. M. yyyy", Locale.forLanguageTag("cs"));
     static final String QR_CID = "voucher-qr";
+    private static final String ART_CID = "voucher-art";
 
     private final JavaMailSender sender;
     private final TemplateEngine templates;
@@ -53,6 +55,11 @@ public class VoucherMailer {
         ctx.setVariable("termsUrl", props.frontendBaseUrlNoSlash() + props.voucher().termsPath());
         ctx.setVariable("replyTo", props.mail().replyTo());
         ctx.setVariable("qrCid", QR_CID);
+        ClassPathResource art = new ClassPathResource("voucher-art/" + voucher.getAmountMinor() / 100 + ".jpg");
+        boolean hasArt = voucher.getAmountMinor() % 100 == 0 && art.exists();
+        if (hasArt) {
+            ctx.setVariable("artCid", ART_CID);
+        }
         String html = templates.process("mail/voucher", ctx);
         String text = templates.process("mail/voucher.txt", ctx);
 
@@ -65,6 +72,9 @@ public class VoucherMailer {
         helper.setText(text, html);
         String qrContent = props.publicBaseUrlNoSlash() + "/staff/v/" + voucher.getCode();
         helper.addInline(QR_CID, new ByteArrayResource(qr.png(qrContent, 600)), "image/png");
+        if (hasArt) {
+            helper.addInline(ART_CID, art, "image/jpeg");
+        }
         return message;
     }
 }
