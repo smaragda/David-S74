@@ -33,7 +33,7 @@ class CheckoutApiTest extends AbstractIT {
                 .andExpect(header().string("Cache-Control", containsString("no-store")))
                 .andExpect(jsonPath("$.currency").value("CZK"))
                 .andExpect(jsonPath("$.validityMonths").value(12))
-                .andExpect(jsonPath("$.termsVersion").value("2026-11"))
+                .andExpect(jsonPath("$.termsVersion").value("2026-12"))
                 .andExpect(jsonPath("$.termsUrl").value("http://localhost:8000/obchodni-podminky-vouchery.html"))
                 .andExpect(jsonPath("$.testMode").value(true))
                 .andExpect(jsonPath("$.offers.length()").value(4))
@@ -59,7 +59,7 @@ class CheckoutApiTest extends AbstractIT {
 
     @Test
     void validRequestCreatesPendingOrderAndReturnsCheckoutUrl() throws Exception {
-        submit(body("\"CZK_1000\"", "\"Jana@Example.COM\"", "true", "\"2026-11\""))
+        submit(body("\"CZK_1000\"", "\"Jana@Example.COM\"", "true", "\"2026-12\""))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.checkoutUrl").value(containsString("https://checkout.stripe.test/")));
 
@@ -71,13 +71,13 @@ class CheckoutApiTest extends AbstractIT {
         assertThat(row.get("amount_minor")).isEqualTo(100000L);
         assertThat(row.get("customer_email")).isEqualTo("Jana@example.com");
         assertThat(row.get("stripe_checkout_session_id")).isEqualTo(gateway.lastSessionId());
-        assertThat(row.get("terms_version")).isEqualTo("2026-11");
+        assertThat(row.get("terms_version")).isEqualTo("2026-12");
         assertThat(count("audit_log")).isEqualTo(1);
     }
 
     @Test
     void sessionRequestUsesPriceFromCatalogueAndSafeParameters() throws Exception {
-        submit(body("\"CZK_2000\"", "\"jana@example.com\"", "true", "\"2026-11\"")).andExpect(status().isCreated());
+        submit(body("\"CZK_2000\"", "\"jana@example.com\"", "true", "\"2026-12\"")).andExpect(status().isCreated());
 
         var req = gateway.lastRequest();
         assertThat(req.amountMinor()).isEqualTo(200000L);
@@ -92,17 +92,17 @@ class CheckoutApiTest extends AbstractIT {
     @Test
     void priceInRequestIsIgnored() throws Exception {
         submit("{\"offerId\":\"CZK_500\",\"amountCzk\":1,\"amount\":1,\"email\":\"a@example.com\","
-                        + "\"termsAccepted\":true,\"termsVersion\":\"2026-11\"}")
+                        + "\"termsAccepted\":true,\"termsVersion\":\"2026-12\"}")
                 .andExpect(status().isCreated());
         assertThat(gateway.lastRequest().amountMinor()).isEqualTo(50000L);
     }
 
     @Test
     void invalidOfferIs400() throws Exception {
-        submit(body("\"CZK_999999\"", "\"a@example.com\"", "true", "\"2026-11\""))
+        submit(body("\"CZK_999999\"", "\"a@example.com\"", "true", "\"2026-12\""))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").value("INVALID_OFFER"));
-        submit(body("null", "\"a@example.com\"", "true", "\"2026-11\""))
+        submit(body("null", "\"a@example.com\"", "true", "\"2026-12\""))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").value("INVALID_OFFER"));
         assertThat(count("voucher_order")).isZero();
@@ -112,7 +112,7 @@ class CheckoutApiTest extends AbstractIT {
     void invalidEmailIs400() throws Exception {
         for (String email : new String[] {"\"\"", "\"not-an-email\"", "\"a@b\"", "\"a b@example.com\"", "null",
             "\"" + "x".repeat(250) + "@example.com\""}) {
-            submit(body("\"CZK_500\"", email, "true", "\"2026-11\""))
+            submit(body("\"CZK_500\"", email, "true", "\"2026-12\""))
                     .andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.error").value("INVALID_EMAIL"));
         }
@@ -121,10 +121,10 @@ class CheckoutApiTest extends AbstractIT {
 
     @Test
     void notAcceptedTermsIs400() throws Exception {
-        submit(body("\"CZK_500\"", "\"a@example.com\"", "false", "\"2026-11\""))
+        submit(body("\"CZK_500\"", "\"a@example.com\"", "false", "\"2026-12\""))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").value("TERMS_NOT_ACCEPTED"));
-        submit("{\"offerId\":\"CZK_500\",\"email\":\"a@example.com\",\"termsVersion\":\"2026-11\"}")
+        submit("{\"offerId\":\"CZK_500\",\"email\":\"a@example.com\",\"termsVersion\":\"2026-12\"}")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").value("TERMS_NOT_ACCEPTED"));
     }
@@ -144,7 +144,7 @@ class CheckoutApiTest extends AbstractIT {
     @Test
     void stripeOutageIs502AndOrderStaysPending() throws Exception {
         gateway.failCreate = true;
-        submit(body("\"CZK_500\"", "\"a@example.com\"", "true", "\"2026-11\""))
+        submit(body("\"CZK_500\"", "\"a@example.com\"", "true", "\"2026-12\""))
                 .andExpect(status().isBadGateway())
                 .andExpect(jsonPath("$.error").value("PAYMENT_PROVIDER_UNAVAILABLE"));
         assertThat(jdbc.queryForObject("select status from voucher_order", String.class)).isEqualTo("PENDING_PAYMENT");
@@ -153,9 +153,9 @@ class CheckoutApiTest extends AbstractIT {
     @Test
     void eleventhCheckoutFromSameIpIsRateLimited() throws Exception {
         for (int i = 0; i < 10; i++) {
-            submit(body("\"CZK_500\"", "\"a@example.com\"", "true", "\"2026-11\"")).andExpect(status().isCreated());
+            submit(body("\"CZK_500\"", "\"a@example.com\"", "true", "\"2026-12\"")).andExpect(status().isCreated());
         }
-        submit(body("\"CZK_500\"", "\"a@example.com\"", "true", "\"2026-11\""))
+        submit(body("\"CZK_500\"", "\"a@example.com\"", "true", "\"2026-12\""))
                 .andExpect(status().isTooManyRequests())
                 .andExpect(jsonPath("$.error").value("RATE_LIMITED"));
     }

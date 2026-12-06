@@ -39,7 +39,7 @@ s74:
   zone: Europe/Prague
   voucher:
     validity-months: 12
-    terms-version: "2026-11"
+    terms-version: "2026-12"
     terms-path: /obchodni-podminky-vouchery.html
     show-on-return-minutes: 60   # voucher se na návratové stránce po platbě zobrazí jen tuto dobu (0 = vypnuto)
     offers:
