@@ -21,7 +21,7 @@
     "nadpis": "Na kávu i na víno",
     "popis": "S74 je komorní kavárna a wine bar na Vinohradech, kousek od Jiřího z Poděbrad. Přes den podáváme výběrovou kávu, limonády a dezerty; večer vína na sklenku i lahve.",
     "popis_lokalita": "Najdete nás ve Slezské 856/74 v Praze 3–Vinohradech.",
-    "popis_rezervace": "Stůl si můžete rezervovat online.",
+    "popis_rezervace": "Stůl si můžete rezervovat po telefonu.",
     "karty": {
       "dezerty": {
         "nadpis": "Dezerty",
@@ -43,8 +43,8 @@
   },
   "akce": {
     "nadpis": "Akce & rezervace",
-    "popis": "Novinky a chystané akce sdílíme na Instagramu. Chcete mít jisté místo? Rezervujte si stůl online.",
-    "tlacitko_rezervace": "Rezervovat stůl"
+    "popis": "Novinky a chystané akce sdílíme na Instagramu. Chcete mít jisté místo? Rezervujte si stůl po telefonu.",
+    "tlacitko_rezervace": "Rezervovat telefonicky"
   },
   "kontakt": {
     "nadpis": "Najdete nás na Vinohradech",
@@ -62,7 +62,7 @@
     },
     "rezervace": {
       "nadpis": "Rezervace",
-      "odkaz_text": "Rezervovat stůl"
+      "odkaz_text": "+420 795 486 719"
     },
     "email": {
       "nadpis": "E-mail",

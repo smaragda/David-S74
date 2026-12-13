@@ -50,11 +50,6 @@ a {
     -webkit-tap-highlight-color: transparent;
 }
 
-body.modal-open #tebi_rs_01 {
-    opacity: 0 !important;
-    pointer-events: none !important;
-}
-
 img,
 svg {
     display: block;
@@ -1006,26 +1001,6 @@ h3 {
 
 .footer-meta a {
     color: #cbbdb3;
-    text-underline-offset: 0.25rem;
-}
-
-.reservation-status {
-    position: fixed;
-    right: 1rem;
-    bottom: calc(1rem + env(safe-area-inset-bottom));
-    z-index: 10020;
-    width: min(28rem, calc(100% - 2rem));
-    padding: 1rem 1.15rem;
-    border: 1px solid rgba(255, 250, 243, 0.28);
-    border-radius: 0.75rem;
-    background: var(--color-wine-dark);
-    box-shadow: var(--shadow-soft);
-    color: var(--color-paper-light);
-    font-size: 0.9rem;
-}
-
-.reservation-status a {
-    font-weight: 700;
     text-underline-offset: 0.25rem;
 }
 
