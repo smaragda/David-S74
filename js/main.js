@@ -280,7 +280,7 @@ function applyContent(source) {
 
 async function loadContent() {
     try {
-        const response = await fetch('data/content.json?v=20261213', { cache: 'no-cache' });
+        const response = await fetch('data/content.json?v=20261213-2', { cache: 'no-cache' });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
         const data = await response.json();

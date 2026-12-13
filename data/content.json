@@ -43,8 +43,7 @@
   },
   "akce": {
     "nadpis": "Akce & rezervace",
-    "popis": "Novinky a chystané akce sdílíme na Instagramu. Chcete mít jisté místo? Rezervujte si stůl po telefonu.",
-    "tlacitko_rezervace": "Rezervovat telefonicky"
+    "popis": "Novinky a chystané akce sdílíme na Instagramu. Rezervace stolů přijímáme telefonicky."
   },
   "kontakt": {
     "nadpis": "Najdete nás na Vinohradech",
@@ -59,10 +58,6 @@
       "radek_1": "Po–Pá 7:30–23:00",
       "radek_2": "So 15:00–23:00",
       "radek_3": "Ne 15:00–22:00"
-    },
-    "rezervace": {
-      "nadpis": "Rezervace",
-      "odkaz_text": "+420 795 486 719"
     },
     "email": {
       "nadpis": "E-mail",
