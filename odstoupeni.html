@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Odstoupení od smlouvy | S74 wine&amp;café</title>
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="stylesheet" href="fonts/fonts.css?v=20260805">
+    <link rel="stylesheet" href="css/style.css?v=20270101">
+</head>
+<body class="privacy-page" data-page="withdrawal">
+    <a class="skip-link" href="#main-content">Přeskočit na obsah</a>
+
+    <header class="privacy-header">
+        <nav class="section-shell privacy-nav" aria-label="Navigace voucherů">
+            <a class="privacy-brand" href="index.html">S74 wine&amp;café</a>
+            <a class="privacy-back" href="vouchery.html">Zpět na vouchery</a>
+        </nav>
+    </header>
+
+    <main id="main-content" class="voucher-page-main" tabindex="-1">
+        <section class="voucher-panel">
+            <p class="eyebrow">Dárkové vouchery</p>
+            <h1>Odstoupení od smlouvy</h1>
+            <p class="panel-lead">Stačí údaje kupujícího a popis objednávky. Důvod uvádět nemusíte.</p>
+            <form class="stacked-form" id="withdrawal" method="post" hidden>
+                <label>Jméno a příjmení kupujícího
+                    <input name="name" type="text" autocomplete="name" required maxlength="120">
+                </label>
+                <label>Číslo objednávky nebo jiné údaje o smlouvě
+                    <input name="contract" type="text" required maxlength="300">
+                    <span class="field-hint">Například datum nákupu a částka. Neuvádějte kód voucheru ani údaje z karty.</span>
+                </label>
+                <label>E-mail pro potvrzení
+                    <input name="email" type="email" autocomplete="email" required maxlength="254">
+                </label>
+                <p>Odesláním odstupuji od smlouvy o zakoupení uvedeného voucheru. Potvrzení o přijetí mi přijde e-mailem.</p>
+                <p class="microcopy"><a href="soukromi.html">Jak zpracováváme vaše údaje</a></p>
+                <button class="btn btn-accent" type="submit">Potvrdit odstoupení od smlouvy</button>
+            </form>
+            <p id="result" role="status" tabindex="-1"></p>
+            <noscript>Pro online formulář zapněte JavaScript.</noscript>
+            <p class="microcopy">Odstoupit můžete také e-mailem na <a href="mailto:s74winecafe@seznam.cz">s74winecafe@seznam.cz</a> nebo poštou. <a href="obchodni-podminky-vouchery.html#odstoupeni">Poučení a vzorový formulář</a></p>
+        </section>
+    </main>
+    <footer class="footer">
+        <div class="section-shell footer-layout">
+            <a class="footer-brand" href="index.html">S74 wine&amp;café</a>
+            <div class="footer-details">
+                <span>Slezská 856/74, 130 00 Praha 3–Vinohrady</span>
+                <span>Po–Pá 7:30–23:00 · So 15:00–23:00 · Ne 15:00–22:00</span>
+            </div>
+            <a href="https://www.instagram.com/s74_wineandcafe/" class="footer-social" target="_blank" rel="noopener noreferrer" aria-label="Instagram S74 wine&amp;café">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                    <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                </svg>
+                Instagram
+            </a>
+        </div>
+        <div class="section-shell footer-meta">
+            <span>© 2026 S74 wine&amp;café, s.r.o.</span>
+            <span><a href="obchodni-podminky-vouchery.html">Obchodní podmínky voucherů</a> · <a href="soukromi.html">Soukromí a cookies</a></span>
+        </div>
+        <div class="section-shell legal-footer">
+            <a class="withdraw-link" href="odstoupeni.html">Odstoupit od smlouvy</a>
+            <span>S74 wine&amp;café, s.r.o. · Slezská 856/74, 130 00 Praha 3 · IČO 23035111 · Městský soud v Praze, oddíl C, vložka 420325 · <a href="tel:+420603103793">+420 603 103 793</a> · <a href="mailto:s74winecafe@seznam.cz">s74winecafe@seznam.cz</a></span>
+        </div>
+    </footer>
+
+<script src="js/vouchers-config.js?v=20261112"></script>
+<script src="js/withdrawal.js" defer></script>
+</body>
+</html>

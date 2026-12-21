@@ -51,6 +51,9 @@ public class VoucherMailer {
         String productName = OfferService.productName(order.getOfferId());
         ctx.setVariable("productName", productName);
         ctx.setVariable("value", value);
+        ctx.setVariable("price", Money.czkFromMinor(order.getAmountMinor()));
+        ctx.setVariable("paid", CZ_DATE.withZone(props.zone()).format(order.getPaidAt()));
+        ctx.setVariable("version", order.getTermsVersion());
         ctx.setVariable("code", VoucherCodes.format(voucher.getCode()));
         ctx.setVariable("validUntil", CZ_DATE.format(voucher.getValidUntil()));
         ctx.setVariable("orderRef", order.orderRef());
@@ -74,6 +77,8 @@ public class VoucherMailer {
         helper.setTo(recipient);
         helper.setSubject("Váš dárkový voucher do S74 wine&café – " + (productName == null ? value : productName));
         helper.setText(text, html);
+        String document = "podminky-" + order.getTermsVersion() + ".pdf";
+        helper.addAttachment(document, new ClassPathResource("legal/" + document), "application/pdf");
         String qrContent = props.publicBaseUrlNoSlash() + "/staff/v/" + voucher.getCode();
         helper.addInline(QR_CID, new ByteArrayResource(qr.png(qrContent, 600)), "image/png");
         if (hasArt) {

@@ -53,7 +53,7 @@ public class CheckoutService {
         this.clock = clock;
     }
 
-    public record CheckoutCommand(String offerId, String email, Boolean termsAccepted, String termsVersion) {}
+    public record CheckoutCommand(String offerId, String email, Boolean termsAccepted, String termsVersion, Boolean adultConfirmed) {}
 
     public String createCheckout(CheckoutCommand cmd, String clientIp) {
         if (!limits.checkoutPerIp.tryAcquire(clientIp)) {
@@ -65,6 +65,9 @@ public class CheckoutService {
         S74Properties.Offer offer = offers.find(cmd.offerId())
                 .orElseThrow(() -> new ApiException(
                         HttpStatus.BAD_REQUEST, "INVALID_OFFER", "Vybraná hodnota voucheru není dostupná."));
+        if (OfferService.WINE_OFFER_ID.equals(offer.id()) && !Boolean.TRUE.equals(cmd.adultConfirmed())) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "AGE_REQUIRED", "Poukaz na víno lze koupit pouze od 18 let.");
+        }
         String email = normalizeEmail(cmd.email());
         if (!Boolean.TRUE.equals(cmd.termsAccepted())) {
             throw new ApiException(
@@ -88,7 +91,7 @@ public class CheckoutService {
                     email,
                     props.voucher().termsVersion(),
                     now));
-            audit.system("ORDER_CREATED", null, o.getId(), Map.of("offerId", offer.id()));
+            audit.system("ORDER_CREATED", null, o.getId(), Map.of("offerId", offer.id(), "adultConfirmed", OfferService.WINE_OFFER_ID.equals(offer.id())));
             return o;
         });
 

@@ -431,3 +431,30 @@ Klíče vyměň i preventivně, když odejde kdokoliv, kdo k nim měl přístup.
 1. `systemctl status s74-vouchers` a `journalctl -u s74-vouchers -n 200`.
 2. Stripe mezitím webhooky drží a opakuje je až 3 dny – po opravě se vouchery za zaplacené objednávky vystaví samy. Kontrola: Stripe → Webhooks → endpoint → neúspěšné doručení lze poslat znovu ručně.
 3. Obsluha postupuje podle 6.3.
+
+## Odstoupení od smlouvy a reklamace od verze 2027-01
+
+Vedoucí kontroluje každý pracovní den **Vedoucí → Odstoupení**, kontaktní e-mail a poštu. Kontrolujte i o víkendech, pokud by čekání ohrozilo včasnou reakci. E-mail a dopis mají stejnou váhu jako formulář. U podání mimo web uchovejte originál, čas a výsledek ve firemní evidenci. Nevyžadujte nové odeslání formulářem.
+
+1. Zkontrolujte odeslání potvrzení. Po výpadku se pokusy opakují. Je-li doručení neúspěšné, opravte SMTP a opakujte odeslání. Při ručním odeslání na ověřený kontakt uveďte celý obsah prohlášení včetně jména, popisu objednávky, uvedeného e-mailu a původního data a času odeslání v Praze. Až poté potvrďte ruční odeslání v administraci.
+2. Vyhledejte objednávku. Ověřte totožnost přes původní kontakt kupujícího, zvlášť pokud je uveden jiný e-mail. Do poznámky nepište osobní údaje ani kód. Při nejasnostech kupujícího požádejte o doplnění. Potvrzení přijetí na výsledek nečeká.
+3. Po ověření vyplňte osm znaků čísla objednávky a zvolte spárování. Aktivní voucher se dočasně pozastaví. Použitý nebo zrušený zůstane beze změny. U dopisů a e-mailů využijte po ověření ruční zrušení v detailu s uvedením důvodu. Před případnou reaktivací ověřte stav platby.
+4. Posuďte lhůtu a nárok podle verze podmínek objednávky. U láhve zjistěte, zda a kdy byla skutečně předána, a domluvte vrácení. U uplatněného poukazu doložte čerpání, nic automaticky nezamítejte ani nestrhávejte. Nejasný případ předejte právníkovi. Reklamaci vady řešte odděleně.
+5. Při platném odstoupení vraťte platbu bez zbytečného odkladu, nejpozději do 14 dnů od odstoupení podle čl. 9. V detailu otevřete platbu ve Stripe, ověřte dosavadní refundace a případné spory. Vrácení zadejte jen jednou. Při chybějícím webhooku zkontrolujte Stripe, neopakujte platbu. Částečný refund sám voucher nezruší.
+6. Zkontrolujte stav a částku po webhooku. Výsledek sdělte kupujícímu. Teprve potom uveďte výsledek a uzavřete případ. **Uzavření ruší pozastavení.** Aktivní voucher bude opět použitelný, zrušený po plné refundaci zůstane zrušený. Případ neuzavírejte během běžícího sporu.
+
+### Vzor potvrzení reklamace
+
+> S74 wine&café, s.r.o., IČO 23035111, Slezská 856/74, 130 00 Praha 3, Městský soud v Praze, oddíl C, vložka 420325, +420 603 103 793, s74winecafe@seznam.cz<br>
+> Přijali jsme dne [datum] reklamaci k objednávce [číslo].<br>
+> Popis vady [popis]. Požadovaný způsob vyřízení [požadavek].<br>
+> Kontakt pro oznámení výsledku [kontakt]. Přijal/a [jméno].
+
+### Vzor potvrzení vyřízení reklamace
+
+> S74 wine&café, s.r.o., IČO 23035111, Slezská 856/74, 130 00 Praha 3, Městský soud v Praze, oddíl C, vložka 420325, +420 603 103 793, s74winecafe@seznam.cz<br>
+> Reklamaci ze dne [datum] k objednávce [číslo] jsme vyřídili dne [datum].<br>
+> Způsob vyřízení [výsledek]. Provedená oprava a doba jejího trvání [údaj, pokud se uplatní].<br>
+> V případě zamítnutí uvádíme tyto důvody [odůvodnění]. Vyřídil/a [jméno].
+
+Potvrzení předejte zákazníkovi písemně. Hlídejte vyřízení včetně informování spotřebitele do 30 dnů, pokud nebyla sjednána delší lhůta.

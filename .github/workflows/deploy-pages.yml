@@ -33,6 +33,7 @@ jobs:
         run: |
           mkdir -p _site
           cp *.html _site/
+          cp backend/src/main/resources/legal/podminky-2027-01.pdf _site/
           cp *.css _site/ || true
           cp favicon.ico apple-touch-icon.png _site/ || true
           cp robots.txt sitemap.xml llms.txt _site/ || true

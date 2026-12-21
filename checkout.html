@@ -9,7 +9,7 @@
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="stylesheet" href="fonts/fonts.css?v=20260805">
-    <link rel="stylesheet" href="css/style.css?v=20261109">
+    <link rel="stylesheet" href="css/style.css?v=20270101">
 </head>
 <body class="privacy-page" data-page="checkout">
     <a class="skip-link" href="#main-content">Přeskočit na obsah</a>
@@ -38,11 +38,11 @@
                 <p class="offer-price" id="offer-price">1&nbsp;000&nbsp;Kč</p>
                 <h2 id="offer-name">Voucher</h2>
                 <p class="microcopy" id="amount-offer-note">Voucher lze využít na cokoli z nabídky S74 wine&amp;café.</p>
-                <p class="microcopy" id="wine-offer-note" hidden>Poukaz na 1 láhev k vyzvednutí v S74 wine&amp;café. Pouze pro osoby od 18 let.</p>
+                <p class="microcopy" id="wine-offer-note" hidden>Poukaz na 1 láhev k vyzvednutí v S74 wine&amp;café. Prodej alkoholu osobám mladším 18 let je zakázán. Při výdeji ověříme věk.</p>
                 <p class="microcopy">Platnost <span id="validity-months">12</span> měsíců od vystavení.</p>
             </div>
 
-            <form class="stacked-form" id="checkout-form" novalidate>
+            <form class="stacked-form" id="checkout-form" data-terms-version="2027-01" novalidate>
                 <label for="email">
                     Váš e-mail
                     <input type="email" id="email" name="email" placeholder="jan.novak@priklad.cz" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" required>
@@ -54,11 +54,17 @@
                     <span class="field-error" id="email-error" role="alert" hidden></span>
                 </label>
 
+                <p class="microcopy">Jako spotřebitel můžete bez důvodu odstoupit do 14 dnů <span id="period">od uzavření smlouvy</span>. Použijte například tlačítko <a href="odstoupeni.html" target="_blank" rel="noopener">Odstoupit od smlouvy</a> v zápatí webu. <a href="obchodni-podminky-vouchery.html#odstoupeni" target="_blank" rel="noopener">Poučení a vzorový formulář</a></p>
+                <label class="checkbox-row" id="adult-row" hidden>
+                    <input type="checkbox" id="adult">
+                    <span>Potvrzuji, že mi již bylo 18 let.</span>
+                </label>
                 <label class="checkbox-row" for="terms">
                     <input type="checkbox" id="terms" name="terms" required>
                     <span>Souhlasím s <a id="terms-link" href="obchodni-podminky-vouchery.html" target="_blank" rel="noopener">obchodními podmínkami</a><span id="amount-terms-note"> a beru na vědomí, že voucher je jednorázový a nevyužitý rozdíl hodnoty propadá</span>.</span>
                 </label>
 
+                <p class="microcopy"><a href="soukromi.html" target="_blank" rel="noopener">Jak zpracováváme vaše údaje</a></p>
                 <p class="form-message form-message--error" id="form-error" role="alert" hidden></p>
 
                 <div class="button-stack">
@@ -92,9 +98,13 @@
             <span>© 2026 S74 wine&amp;café, s.r.o.</span>
             <span><a href="obchodni-podminky-vouchery.html">Obchodní podmínky voucherů</a> · <a href="soukromi.html">Soukromí a cookies</a></span>
         </div>
+        <div class="section-shell legal-footer">
+            <a class="withdraw-link" href="odstoupeni.html">Odstoupit od smlouvy</a>
+            <span>S74 wine&amp;café, s.r.o. · Slezská 856/74, 130 00 Praha 3 · IČO 23035111 · Městský soud v Praze, oddíl C, vložka 420325 · <a href="tel:+420603103793">+420 603 103 793</a> · <a href="mailto:s74winecafe@seznam.cz">s74winecafe@seznam.cz</a></span>
+        </div>
     </footer>
 
 <script src="js/vouchers-config.js?v=20261112"></script>
-<script src="js/vouchers.js" defer></script>
+<script src="js/vouchers.js?v=20270101" defer></script>
 </body>
 </html>

@@ -22,12 +22,11 @@ public class OfferService {
         if (offerId == null) {
             return Optional.empty();
         }
-        return props.voucher().offers().stream().filter(this::available).filter(o -> o.id().equals(offerId)).findFirst();
+        return props.voucher().offers().stream().filter(o -> o.id().equals(offerId)).findFirst();
     }
 
     public OffersResponse offers() {
         List<OfferDto> offers = props.voucher().offers().stream()
-                .filter(this::available)
                 .map(o -> new OfferDto(o.id(), o.amountCzk(), label(o), productName(o.id())))
                 .toList();
         return new OffersResponse(
@@ -37,10 +36,6 @@ public class OfferService {
                 props.frontendBaseUrlNoSlash() + props.voucher().termsPath(),
                 !props.stripe().expectedLivemode(),
                 offers);
-    }
-
-    private boolean available(S74Properties.Offer offer) {
-        return !props.stripe().expectedLivemode() || !WINE_OFFER_ID.equals(offer.id());
     }
 
     public static String productName(String offerId) {

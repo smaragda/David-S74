@@ -25,7 +25,7 @@ public interface VoucherRepository extends JpaRepository<Voucher, UUID> {
             nativeQuery = true,
             value = "update voucher set status = 'REDEEMED', redeemed_at = :now, redeemed_by = :staffId,"
                     + " redemption_note = :note, version = version + 1"
-                    + " where id = :id and status = 'ACTIVE' and valid_until >= :today")
+                    + " where id = :id and status = 'ACTIVE' and withdrawal_hold is null and valid_until >= :today")
     int redeem(
             @Param("id") UUID id,
             @Param("staffId") UUID staffId,

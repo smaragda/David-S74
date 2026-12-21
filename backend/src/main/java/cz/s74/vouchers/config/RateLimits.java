@@ -9,6 +9,8 @@ import org.springframework.stereotype.Component;
 @Component
 public class RateLimits {
 
+    public final SlidingWindowLimiter withdrawals;
+    public final SlidingWindowLimiter receiptsPerRecipient;
     public final SlidingWindowLimiter checkoutPerIp;
     public final SlidingWindowLimiter orderStatusPerIp;
     public final SlidingWindowLimiter loginFailuresPerUser;
@@ -17,6 +19,8 @@ public class RateLimits {
     public final SlidingWindowLimiter lookupMissesPerIp;
 
     public RateLimits(Clock clock) {
+        this.receiptsPerRecipient = new SlidingWindowLimiter(6, Duration.ofMinutes(10), clock);
+        this.withdrawals = new SlidingWindowLimiter(20, Duration.ofMinutes(10), clock);
         this.checkoutPerIp = new SlidingWindowLimiter(10, Duration.ofHours(1), clock);
         this.orderStatusPerIp = new SlidingWindowLimiter(60, Duration.ofMinutes(10), clock);
         this.loginFailuresPerUser = new SlidingWindowLimiter(5, Duration.ofMinutes(15), clock);
@@ -27,6 +31,8 @@ public class RateLimits {
 
     @Scheduled(fixedDelay = 600_000)
     void cleanup() {
+        withdrawals.cleanup();
+        receiptsPerRecipient.cleanup();
         checkoutPerIp.cleanup();
         orderStatusPerIp.cleanup();
         loginFailuresPerUser.cleanup();
@@ -38,7 +44,7 @@ public class RateLimits {
     /** Pro testy: vynuluje všechna počítadla. */
     public void resetAll() {
         for (SlidingWindowLimiter l : new SlidingWindowLimiter[] {
-            checkoutPerIp, orderStatusPerIp, loginFailuresPerUser, loginFailuresPerIp,
+            withdrawals, receiptsPerRecipient, checkoutPerIp, orderStatusPerIp, loginFailuresPerUser, loginFailuresPerIp,
             lookupMissesPerAccount, lookupMissesPerIp
         }) {
             l.clear();

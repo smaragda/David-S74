@@ -49,6 +49,10 @@ public record VoucherView(
                 badge = "badge--bad";
             }
         }
+        if (v.isOnHold() && status == Voucher.EffectiveStatus.ACTIVE) {
+            label = "Pozastaven";
+            badge = "badge--warn";
+        }
         boolean mine = status == Voucher.EffectiveStatus.REDEEMED
                 && currentStaffId != null
                 && currentStaffId.equals(v.getRedeemedBy())
@@ -67,7 +71,7 @@ public record VoucherView(
                 redeemedByName,
                 v.getRedemptionNote(),
                 reason(v.getCancelReason()),
-                status == Voucher.EffectiveStatus.ACTIVE,
+                !v.isOnHold() && status == Voucher.EffectiveStatus.ACTIVE,
                 mine);
     }
 

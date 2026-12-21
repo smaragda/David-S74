@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="cs" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/base :: head('Vedoucí – odstoupení')}"></head>
+<body class="page-shell page-shell--top">
+<header th:replace="~{fragments/base :: topbar(${user})}"></header>
+<main>
+    <section class="panel panel--admin">
+        <p class="eyebrow">Vedoucí</p>
+        <h1 class="h1--compact">Odstoupení</h1>
+        <nav th:replace="~{fragments/base :: adminnav}"></nav>
+        <p class="flash flash--error" th:if="${error}" th:text="${error}"></p>
+        <p class="flash flash--info" th:if="${info}" th:text="${info}"></p>
+        <p>Nejprve ověřte kupujícího přes kontakt z původní objednávky. Číslo ani uvedený e-mail samy o sobě nestačí.
+            Refundaci proveďte pouze jednou ve Stripe po kontrole platby. Hlídejte lhůtu 14 dnů od odstoupení.</p>
+        <p th:if="${rows.isEmpty()}">Žádná další odstoupení.</p>
+        <div class="action-grid">
+            <article class="detail-card withdrawal" th:each="r : ${rows}">
+                <h2 th:text="${r.submitted + (r.closed_at == null ? ' · Otevřeno' : ' · Uzavřeno')}"></h2>
+                <p th:text="${r.full_name + ' · ' + r.email}"></p>
+                <p>Odstupuji od smlouvy o zakoupení voucheru. <strong th:text="${r.contract}"></strong></p>
+                <p th:text="${r.sent_at != null ? 'Potvrzení odesláno' : (r.failed ? 'Doručení selhalo' : 'Čeká na odeslání')}"></p>
+                <p th:if="${r.manual_confirmation}">Odesláno ručně</p>
+                <p th:if="${r.note != null}" th:text="${r.note}"></p>
+                <p th:if="${r.ref != null}">
+                    <a th:href="@{/admin/vouchers/{id}(id=${r.voucher_id})}" th:text="${r.ref}"></a>
+                    <span th:text="${r.payment + ' · vráceno ' + @formats.money(r.refunded) + ' · ' + r.voucher_status}"></span>
+                    <strong th:if="${r.withdrawal_hold == r.id and r.voucher_status == 'ACTIVE'}">Pozastaveno</strong>
+                </p>
+                <form th:if="${r.closed_at == null}" class="stacked-form" method="post" th:action="@{/admin/withdrawals/{id}(id=${r.id})}">
+                    <label>Důvod nebo výsledek bez osobních údajů
+                        <input name="note" required minlength="3" maxlength="255">
+                    </label>
+                    <label th:if="${r.ref == null}">Ověřené číslo objednávky pro spárování
+                        <input name="ref" maxlength="8" autocomplete="off">
+                    </label>
+                    <button th:if="${r.ref == null}" class="primary-button" name="action" value="VERIFY">Kupující ověřen – spárovat a pozastavit aktivní voucher</button>
+                    <button th:if="${r.failed}" class="small-button" name="action" value="RETRY">Opakovat doručení</button>
+                    <button th:if="${r.failed}" class="small-button" name="action" value="MANUAL">Potvrzuji, že jsem odeslal potvrzení ručně</button>
+                    <button th:if="${r.sent_at != null}" class="small-button" name="action" value="CLOSE">Uzavřít a uvolnit pozastavení</button>
+                </form>
+            </article>
+        </div>
+        <a th:if="${page > 0}" th:href="@{/admin/withdrawals(page=${page - 1})}">Novější</a>
+        <a th:if="${rows.size() == 30}" th:href="@{/admin/withdrawals(page=${page + 1})}">Starší</a>
+    </section>
+</main>
+</body>
+</html>
