@@ -3,6 +3,8 @@ const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
+const terms = 'podminky-2027-01.pdf';
+assert.deepEqual(fs.readFileSync('data/' + terms), fs.readFileSync('backend/src/main/resources/legal/' + terms));
 const origin = 'http://localhost:8000';
 (async () => {
     const browser = await chromium.launch();

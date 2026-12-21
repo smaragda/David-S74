@@ -19,5 +19,9 @@ const [version = '2027-01', source = 'obchodni-podminky-vouchery.html'] = proces
             format:'A4', margin:{top:'20mm',bottom:'20mm',left:'19mm',right:'19mm'},
             displayHeaderFooter:true, headerTemplate:'<span></span>',
             footerTemplate:'<div style="width:100%;margin:0 19mm;font:10px Arial;color:#785b4e;display:flex;justify-content:space-between"><span>S74 wine&amp;café · '+version+'</span><span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>' });
+        if (source === 'obchodni-podminky-vouchery.html') {
+            const file = 'podminky-' + version + '.pdf';
+            fs.copyFileSync('backend/src/main/resources/legal/' + file, 'data/' + file);
+        }
     } finally { await browser.close(); }
 })();
