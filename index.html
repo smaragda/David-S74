@@ -28,7 +28,7 @@
     <link rel="preload" as="font" type="font/woff2" href="fonts/manrope-latin.woff2" crossorigin>
     <link rel="preload" as="font" type="font/woff2" href="fonts/bodoni-moda-latin.woff2" crossorigin>
     <link rel="stylesheet" href="fonts/fonts.css?v=20260805">
-    <link rel="stylesheet" href="css/style.css?v=20261213">
+    <link rel="stylesheet" href="css/style.css?v=20270101">
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -331,8 +331,12 @@
                 </div>
 
                 <div class="contact-map-wrapper">
-                    <iframe
-                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2560.5532327605883!2d14.44836027289698!3d50.07592809344385!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x470b9519df27a10f%3A0x7f7d9601fb05431!2zUzc0IHdpbmUmY2Fmw6k!5e0!3m2!1scs!2scz!4v1770827784716!5m2!1scs!2scz"
+                    <div class="map-choice">
+                        <p>Po načtení mapy získá Google vaši IP adresu a údaje o zařízení a může použít cookies. <a href="soukromi.html">Více o soukromí</a></p>
+                        <button class="btn btn-accent" id="load-map" type="button">Načíst Google Maps</button>
+                    </div>
+                    <iframe hidden
+                        data-src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2560.5532327605883!2d14.44836027289698!3d50.07592809344385!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x470b9519df27a10f%3A0x7f7d9601fb05431!2zUzc0IHdpbmUmY2Fmw6k!5e0!3m2!1scs!2scz!4v1770827784716!5m2!1scs!2scz"
                         width="600"
                         height="520"
                         style="border:0;"
@@ -410,7 +414,11 @@
         <div class="section-shell footer-meta">
             <span>© 2026 S74 wine&amp;café</span>
             <a href="soukromi.html">Soukromí a cookies</a>
-            <span>Aktualizováno 13. 12. 2026</span>
+            <span><a href="obchodni-podminky-vouchery.html">Podmínky voucherů</a></span>
+        </div>
+        <div class="section-shell legal-footer">
+            <a class="withdraw-link" href="odstoupeni.html">Odstoupit od smlouvy</a>
+            <span>S74 wine&amp;café, s.r.o. · Slezská 856/74, 130 00 Praha 3 · IČO 23035111 · Městský soud v Praze, oddíl C, vložka 420325 · <a href="tel:+420603103793">+420 603 103 793</a> · <a href="mailto:s74winecafe@seznam.cz">s74winecafe@seznam.cz</a></span>
         </div>
     </footer>
 
@@ -441,5 +449,6 @@
     </div>
 
 		    <script defer src="js/main.js?v=20261213-2"></script>
-	</body>
+	    <script src="js/map.js" defer></script>
+</body>
 	</html>

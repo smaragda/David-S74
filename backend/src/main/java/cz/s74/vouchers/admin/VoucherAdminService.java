@@ -126,6 +126,13 @@ public class VoucherAdminService {
         });
     }
 
+    private void requirePaidAndReleased(Voucher voucher) {
+        var order = orders.lockById(voucher.getOrderId()).orElseThrow();
+        if (voucher.isOnHold() || order.getStatus() != cz.s74.vouchers.order.OrderStatus.PAID) {
+            throw new BusinessRuleException("Nejprve ověřte stav platby a odstoupení.");
+        }
+    }
+
     public void reactivate(UUID actor, UUID voucherId, String reason, String ip) {
         String why = requireReason(reason);
         tx.executeWithoutResult(s -> {
@@ -133,6 +140,7 @@ public class VoucherAdminService {
             if (v.getStatus() != VoucherStatus.CANCELLED) {
                 throw new BusinessRuleException("Reaktivovat lze jen zrušený voucher.");
             }
+            requirePaidAndReleased(v);
             v.reactivate();
             vouchers.saveAndFlush(v);
             audit.staff(actor, "VOUCHER_REACTIVATED", v.getId(), v.getOrderId(), ip, Map.of("reason", why));
@@ -147,6 +155,7 @@ public class VoucherAdminService {
             if (v.getStatus() != VoucherStatus.REDEEMED) {
                 throw new BusinessRuleException("Vrátit lze jen uplatněný voucher.");
             }
+            requirePaidAndReleased(v);
             v.reactivate();
             vouchers.saveAndFlush(v);
             audit.staff(actor, "REDEMPTION_REVERTED", v.getId(), v.getOrderId(), ip, Map.of("reason", why));

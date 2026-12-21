@@ -158,11 +158,21 @@
                 show(content, false);
                 return null;
             }
+            if (data.termsVersion !== form.dataset.termsVersion) {
+                termsVersion = null;
+                byId('offer-error-text').textContent = 'Podmínky se změnily. Obnovte prosím stránku a zkontrolujte nové znění.';
+                show(offerError, true);
+                show(content, false);
+                return null;
+            }
             termsVersion = data.termsVersion;
             byId('offer-price').textContent = formatCzk(offer.amountCzk);
             byId('offer-name').textContent = offer.label;
             show(byId('amount-offer-note'), !offer.productName);
             show(byId('wine-offer-note'), Boolean(offer.productName));
+            show(byId('adult-row'), Boolean(offer.productName));
+            byId('adult').required = Boolean(offer.productName);
+            byId('period').textContent = offer.productName ? 'od převzetí lahve, a to i před převzetím' : 'od uzavření smlouvy';
             show(byId('amount-terms-note'), !offer.productName);
             if (data.termsUrl) byId('terms-link').href = data.termsUrl;
             setValidity(data.validityMonths);
@@ -201,6 +211,7 @@
                 email2.focus();
                 return;
             }
+            if (!byId('adult').reportValidity()) return;
             if (!terms.checked) {
                 showFormError(ERROR_MESSAGES.TERMS_NOT_ACCEPTED);
                 terms.focus();
@@ -218,6 +229,7 @@
                 body: JSON.stringify({
                     offerId: offerId,
                     email: first,
+                    adultConfirmed: byId('adult').checked,
                     termsAccepted: true,
                     termsVersion: termsVersion
                 })

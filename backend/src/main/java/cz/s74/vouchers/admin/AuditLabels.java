@@ -8,6 +8,10 @@ import org.springframework.stereotype.Component;
 public class AuditLabels {
 
     private static final Map<String, String> LABELS = Map.ofEntries(
+            Map.entry("WITHDRAWAL_VERIFY", "Odstoupení spárováno"),
+            Map.entry("WITHDRAWAL_RETRY", "Opakování potvrzení o odstoupení"),
+            Map.entry("WITHDRAWAL_MANUAL", "Ruční potvrzení o odstoupení"),
+            Map.entry("WITHDRAWAL_CLOSE", "Odstoupení uzavřeno"),
             Map.entry("ORDER_CREATED", "Objednávka založena"),
             Map.entry("PAYMENT_CONFIRMED", "Platba potvrzena"),
             Map.entry("VOUCHER_ISSUED", "Voucher vystaven"),

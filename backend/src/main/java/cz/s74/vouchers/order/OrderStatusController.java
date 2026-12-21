@@ -141,7 +141,7 @@ public class OrderStatusController {
             return null;
         }
         Optional<Voucher> found = vouchers.findByOrderId(order.getId());
-        if (found.isEmpty() || found.get().getStatus() != VoucherStatus.ACTIVE) {
+        if (found.isEmpty() || found.get().isOnHold() || found.get().getStatus() != VoucherStatus.ACTIVE) {
             return null;
         }
         Voucher v = found.get();

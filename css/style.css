@@ -1423,7 +1423,7 @@ h3 {
     font-weight: 700;
 }
 
-.stacked-form input[type="email"] {
+.stacked-form input:is([type="email"], [type="text"]) {
     width: 100%;
     min-height: 3.5rem;
     padding: 0.85rem 1rem;
@@ -1435,13 +1435,13 @@ h3 {
     transition: border-color var(--transition), box-shadow var(--transition);
 }
 
-.stacked-form input[type="email"]:focus {
+.stacked-form input:is([type="email"], [type="text"]):focus {
     border-color: var(--color-wine);
     outline: none;
     box-shadow: 0 0 0 3px rgba(116, 38, 61, 0.18);
 }
 
-.stacked-form input[type="email"]::placeholder {
+.stacked-form input:is([type="email"], [type="text"])::placeholder {
     color: #a39589;
 }
 
@@ -2266,3 +2266,33 @@ h3 {
         animation-iteration-count: 1 !important;
     }
 }
+
+.legal-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 2rem;
+    padding-block: 1.5rem;
+    color: #e8dfd5;
+    font-size: .85rem;
+    line-height: 1.65;
+}
+.legal-footer span { flex: 1 1 20rem; overflow-wrap: anywhere; }
+.legal-footer a, .map-choice a { color: inherit; text-decoration: underline; }
+.legal-footer .withdraw-link {
+    display: inline-block;
+    border: 1px solid currentColor;
+    border-radius: 2rem;
+    padding: .7rem 1.15rem;
+    color: white;
+    font-size: 1rem;
+    text-decoration: none;
+}
+.withdraw-link:hover, .withdraw-link:focus-visible { background: #763729; }
+.contact-map-wrapper { display: grid; }
+.map-choice { align-self: center; padding: 2rem; text-align: center; }
+.map-choice p { margin: 0 auto 1.25rem; max-width: 32ch; }
+.contact-map-wrapper [hidden], .stacked-form[hidden], #adult-row[hidden] { display: none; }
+#formular { overflow-wrap: anywhere; }
+#withdrawal button { white-space: normal; height: auto; }
+#result:not(:empty) { padding: 1rem; background: #f0e2d5; }

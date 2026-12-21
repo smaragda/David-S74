@@ -19,6 +19,8 @@
             <dt>E-mail zákazníka</dt><dd th:text="${order.customerEmail}">jana@example.com</dd>
             <dt>Platí do</dt><dd th:text="${v.validUntil}">4. 11. 2027</dd>
             <dt>Vystaveno</dt><dd th:text="${v.issuedAt}">4. 11. 2026</dd>
+            <dt>Podmínky</dt><dd th:text="${order.termsVersion}"></dd>
+            <dt>Potvrzeno</dt><dd th:text="${@formats.dateTime(order.termsAcceptedAt)}"></dd>
             <dt>Stav objednávky</dt><dd th:text="${order.status}">PAID</dd>
             <dt>Zaplaceno</dt><dd th:text="${@formats.dateTime(order.paidAt)}">4. 11. 2026</dd>
             <dt th:if="${order.refundedAmountMinor > 0}">Vráceno</dt>

@@ -70,6 +70,10 @@ class EmailOutboxTest extends AbstractIT {
 
         List<Part> parts = new ArrayList<>();
         collect(mail, parts);
+        assertThat(parts).anyMatch(p -> {
+            try { return "podminky-2027-01.pdf".equals(p.getFileName()) && p.isMimeType("application/pdf"); }
+            catch (Exception e) { throw new AssertionError(e); }
+        });
         String html = null;
         String text = null;
         byte[] png = null;
@@ -95,7 +99,7 @@ class EmailOutboxTest extends AbstractIT {
         String until = voucher.getValidUntil().getDayOfMonth() + ". " + voucher.getValidUntil().getMonthValue() + ". "
                 + voucher.getValidUntil().getYear();
         for (String body : new String[] {html, text}) {
-            assertThat(body).contains(formatted).contains("Platí do").contains(until);
+            assertThat(body).contains(formatted, "odstoupeni.html", "Potvrzujeme uzavření smlouvy").contains("Platí do").contains(until);
             assertThat(body).contains("nevyužitý rozdíl propadá").contains("jednorázově");
             assertThat(body).contains("S74 wine&").contains("IČO 23035111");
             assertThat(body).contains("http://localhost:8000/obchodni-podminky-vouchery.html");
@@ -218,5 +222,26 @@ class EmailOutboxTest extends AbstractIT {
         outbox.processDue();
         mvc.perform(get).andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.emailStatus")
                 .value("SENT"));
+    }
+
+    @Test
+    void resendUsesArchivedContract() throws Exception {
+        var voucher = issueVoucher("CZK_500", "jana@example.com");
+        jdbc.update("update voucher_order set terms_version='2026-12'");
+        outbox.processDue();
+        outbox.queueResend(voucher.getId(), "jana@example.com", null);
+        outbox.processDue();
+        assertThat(greenMail.getReceivedMessages()).hasSize(2);
+        for (var message : greenMail.getReceivedMessages()) {
+            List<Part> parts = new ArrayList<>();
+            collect(message, parts);
+            var pdf = parts.stream().filter(p -> {
+                try { return p.isMimeType("application/pdf"); }
+                catch (Exception e) { throw new AssertionError(e); }
+            }).findFirst().orElseThrow();
+            assertThat(pdf.getFileName()).isEqualTo("podminky-2026-12.pdf");
+            assertThat(pdf.getInputStream().readAllBytes()).isEqualTo(
+                    new ClassPathResource("legal/podminky-2026-12.pdf").getContentAsByteArray());
+        }
     }
 }

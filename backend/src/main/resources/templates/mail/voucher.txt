@@ -14,10 +14,14 @@ PODMÍNKY V KOSTCE
 - Voucher nelze směnit za hotovost.
 - Voucher je na doručitele: kdo zná kód, může jej uplatnit. Chraňte ho jako hotovost.
 - Po uplatnění voucher zaniká.
-Plné znění: [[${termsUrl}]]
+Potvrzujeme uzavření smlouvy dne [[${paid}]]. Zaplaceno přes Stripe: [[${price}]].
+Sjednané podmínky ([[${version}]]) najdete v příloze.
+Odstoupit od smlouvy: [[${siteUrl}]]/odstoupeni.html
+Poučení a vzorový formulář: [[${termsUrl}]]#odstoupeni
+Aktuální znění: [[${termsUrl}]]
 
 Tip: e-mail můžete přeposlat obdarovanému nebo vytisknout.
 
 Číslo objednávky: [[${orderRef}]]
 Dotazy: [[${replyTo}]]
-S74 wine&café, s.r.o., IČO 23035111
+S74 wine&café, s.r.o., IČO 23035111 · Slezská 856/74, 130 00 Praha 3 · Městský soud v Praze, oddíl C, vložka 420325 · +420 603 103 793

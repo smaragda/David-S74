@@ -68,7 +68,7 @@ public class StripeCheckoutGateway implements CheckoutGateway {
                 .setSubmitType(SessionCreateParams.SubmitType.PAY)
                 .setCustomText(SessionCreateParams.CustomText.builder()
                         .setSubmit(SessionCreateParams.CustomText.Submit.builder()
-                                .setMessage("Voucher je jednorázový. Nevyužitý rozdíl hodnoty propadá.")
+                                .setMessage(cz.s74.vouchers.offer.OfferService.WINE_OFFER_ID.equals(r.offerId()) ? "Prodej alkoholu osobám mladším 18 let je zakázán. Při výdeji ověříme věk." : "Voucher je jednorázový. Nevyužitý rozdíl hodnoty propadá.")
                                 .build())
                         .build())
                 .setIntegrationIdentifier(INTEGRATION_IDENTIFIER)

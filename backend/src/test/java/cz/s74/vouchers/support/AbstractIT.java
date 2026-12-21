@@ -51,7 +51,7 @@ public abstract class AbstractIT extends PostgresSupport {
                         .contentType(MediaType.APPLICATION_JSON)
                         .header("Origin", "http://localhost:8000")
                         .content("{\"offerId\":\"" + offerId + "\",\"email\":\"" + email
-                                + "\",\"termsAccepted\":true,\"termsVersion\":\"2026-12\"}"))
+                                + "\",\"adultConfirmed\":true,\"termsAccepted\":true,\"termsVersion\":\"2027-01\"}"))
                 .andReturn()
                 .getResponse()
                 .getStatus();

@@ -58,6 +58,11 @@ public class Voucher extends BaseEntity {
     @Column(name = "cancel_reason")
     private String cancelReason;
 
+    @Column(name = "withdrawal_hold")
+    private UUID withdrawalHold;
+
+    public boolean isOnHold() { return withdrawalHold != null; }
+
     @Version
     private long version;
 
